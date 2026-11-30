@@ -1,24 +1,27 @@
 \section{Auditing and Judging}\label{sec:auditing}
 
+\newcommand*{\local¬announcementages}{A}
+\newcommand*{\local¬judgments}{J}
+
 The auditing and judging system is theoretically equivalent to that in \textsc{Elves}, introduced by \cite{cryptoeprint:2024/961}. For a full security analysis of the mechanism, see this work. There is a difference in terminology, where the terms \emph{backing}, \emph{approval} and \emph{inclusion} there refer to our guaranteeing, auditing and accumulation, respectively.
 
 %The main point of divergence is in \Jam extending the utility of the availability system so that it does not simply serve auditing, but also allows data intentionally created as a side effect within a core to be utilized at some later stage without the requirement to re-insert it into the availability system. This creates additional bandwidth \emph{in to} the availability system for the importing of more such data. To maximize the value of this alteration, the expiry time of data entering the availability system is extended well beyond that which is needed for auditing, to 28 days.
 
 \subsection{Overview}
 
-The auditing process involves each node requiring themselves to fetch, evaluate and issue judgment on a random but deterministic subset of the work-reports made available $\justbecameavailable$ in each \Jam chain block. Prior to any evaluation, a node announces and proves its requirement. The set of work-reports which a node requires itself to evaluate from each block's $\justbecameavailable$ may be enlarged if any announced intentions are not matched by a positive judgment in a reasonable time or if any negative judgment is received. Unmatched intentions are called \emph{no-shows} and the enlargement events triggered by them are called \emph{tranches}.
+The auditing process involves each node requiring themselves to fetch, evaluate and issue judgment on a random but deterministic\footnote{The work-report selection depends on observed messages from other validators and the time elapsed since various events. It is deterministic in the sense that given a block and these inputs, the selection is precisely defined.} subset of the work-reports made available $\justbecameavailable$ in each \Jam chain block. Prior to any evaluation, a node announces and proves its requirement. The set of work-reports which a node requires itself to evaluate from each block's $\justbecameavailable$ may be enlarged if any announced intentions are not matched by a positive judgment in a reasonable time or if any negative judgment is received. Unmatched intentions are called \emph{no-shows} and the enlargement events triggered by them are called \emph{tranches}.
 
 A node considers a work-report \emph{audited} if either:
 \begin{enumerate}
   \item The node has evaluated the work-report itself, and found it to be good.
   \item At some juncture, among other minor conditions which will be covered later in this section, all announced intentions for the work-report have been matched by either a positive judgment or a non-empty tranche, and no negative judgments have been observed.
-  \item Positive judgments have been seen from over one-third of the validator set and no negative judgments have been seen.
+  \item Positive judgments have been seen from at least one-third of the validator set and no negative judgments have been seen.
 \end{enumerate}
-Once all of any given block's newly available work-reports are audited, then the block is considered to be \emph{audited}. One prerequisite of a node voting to finalize a block is for it to view the block as audited. Note that while there will be eventual consensus on whether a block is audited, there may not be consensus at the time that the block gets finalized. This does not affect the crypto-economic guarantees of this system.
+Once all of any given block's newly available work-reports are audited, then the block is considered to be \emph{audited}. One prerequisite of a node voting to finalize a block is for it to view the block as audited. Finality is discussed further in section \ref{sec:grandpa}.
 
 In regular operation, no negative judgments will be found for a work-report, and there will be no direct consequences of the auditing stage. In the unlikely event that a negative judgment is found, then \emph{all} validators are required to evaluate the report and issue a judgment of their own. If greater than $\twothirds$ of the validators still issue positive judgments, then validators issuing negative judgments may receive a punishment for time-wasting. If greater than $\onethird$ of the validators issue negative judgments, then the block which includes the work-report is ban-listed. It and all its descendants are disregarded and may not be built on. In all cases, once there are enough votes, a verdict can be constructed by a block author and placed in a disputes extrinsic to denote the outcome. See section \ref{sec:disputes} for details on this.
 
-All announcements and judgments are published to all validators along with metadata describing the signed material. On receipt of such data, validators are expected to update their perspective accordingly (later defined as $J$ and $A$).
+All announcements and judgments are published to all validators along with metadata describing the signed material. On receipt of such data, validators are expected to update their perspective accordingly (later defined as $\local¬judgments$ and $\local¬announcementages$).
 
 \subsection{Data Fetching}
 \label{sec:auditfetching}
@@ -42,12 +45,12 @@ Each validator shall perform auditing duties on each valid block received. Since
 \newcommand*{\local¬initialseed}{s\sub{0}}
 \newcommand*{\local¬initialtranche}{\mathbf{a}\sub{0}}
 \newcommand*{\local¬reportseed}{S}
-\newcommand*{\local¬reporttranche}{C}
-\newcommand*{\local¬necessarytranches}{T}
-\newcommand*{\local¬trancheages}{G}
-\newcommand*{\local¬maxnecessarytranches}{T^\circ}
+\newcommand*{\local¬reporttranche}{N}
+\newcommand*{\local¬lasttranche}{L}
+\newcommand*{\local¬maxnecessarytranche}{L^\circ}
 \newcommand*{\local¬responsibilities}{\mathbf{a}}
 \newcommand*{\local¬ourannouncements}{\mathbf{o}}
+\newcommand*{\local¬candidatebundle}{C}
 \newcommand*{\local¬evaluation}{E}
 \newcommand*{\local¬audited}{U}
 
@@ -81,6 +84,7 @@ We may then define $\local¬initialtranche$ as the non-empty items to audit thro
 \begin{equation}
   \local¬initialtranche = \set{\build{\wrX}{\wrX \in \fyshuffle{\local¬reports, \banderout{\local¬initialseed}}\interval{}{10}, \wrX \ne \none}}
 \end{equation}
+The function $\fnfyshuffle$ is defined in appendix \ref{sec:shuffle}.
 
 If a report $\wrX$ is not selected in our initial tranche, the tranche in which we will require ourselves to audit it is defined in terms of a separate verifiable random quantity specific to the report $\local¬reportseed(\wrX)$:
 \begin{equation}
@@ -108,43 +112,45 @@ We finally define $\local¬reporttranche(\wrX)$, the tranche in which we will au
 
 The definition of $\local¬reporttranche$ is such that the expected size of each additional tranche, and thus the expected number of new validators which step up to cover each no-show, is 2.25. Modeling by \cite{cryptoeprint:2024/961} shows that this is close to optimal. Note that if there are 30 or fewer validators, all validators select all cores in their initial tranche.
 
-The number of tranches we require for a work-report is determined by the announcements and judgments received from other validators, as well as the wall-clock time which has elapsed since receipt of the former. Note that there may not be consensus on the number of tranches required for a particular work-report. We define $A(\wrX \in \workreport, n)$ as a dictionary whose keys are the indices of the validators which have announced their evaluation of $\wrX$ in tranche $n$, and whose corresponding values are counts of whole seconds elapsed since announcement receipt.
+The number of tranches we require for a work-report is determined by the announcements and judgments received from other validators, as well as the wall-clock time which has elapsed since receipt of the former. Note that there may not be consensus on the number of tranches required for a particular work-report. We define $\local¬announcementages(\wrX \in \workreport, n)$ as a dictionary whose keys are the indices of the validators which have announced their intent to evaluate $\wrX$ in tranche $n$, and whose corresponding values are counts of whole seconds elapsed since announcement receipt.
 \begin{equation}
-  A: \tuple{\workreport, \N} \to \dictionary{\Nmax{\len{\activeset}}}{\N}
+  \local¬announcementages: \tuple{\workreport, \N} \to \dictionary{\Nmax{\len{\activeset}}}{\N}
 \end{equation}
 
-A well-behaved validator should announce intent to audit a particular work-report in at most one tranche. The definitions above however allow a validator to prove their requirement to audit a particular report in both the initial tranche and a later tranche. If two such conflicting announcements are received, the later tranche announcement should be ignored and should not be returned by $A$. Formally:
+A well-behaved validator should announce intent to audit a particular work-report in at most one tranche. The definitions above however allow a validator to prove their requirement to audit a particular report in both the initial tranche and a later tranche. If two such conflicting announcements are received, the later tranche announcement should be ignored and should not be returned by $\local¬announcementages$. Formally:
 \begin{equation}
   \begin{aligned}
     &\forall \wrX \in \workreport, n \in \Nclamp{1}{}, d \in \Nmax{\len{\activeset}} : \\
-    &\quad d \in \keys{A(\wrX, 0)} \Rightarrow d \not\in \keys{A(\wrX, n)}
+    &\quad d \in \keys{\local¬announcementages(\wrX, 0)} \Rightarrow d \not\in \keys{\local¬announcementages(\wrX, n)}
   \end{aligned}
 \end{equation}
 
-We further define $J_\top$ and $J_\bot$ to be the validator indices who we know to have made respectively, positive and negative, judgments mapped from each work-report. We don't care from which tranche a judgment is made.
+We further define $\local¬judgments_\top$ and $\local¬judgments_\bot$ to be the validator indices who we know to have made respectively, positive and negative, judgments mapped from each work-report. We don't care from which tranche a judgment is made.
 \begin{align}
-  J_\bool: \workreport \to \protoset{\Nmax{\len{\activeset}}}
+  \local¬judgments_\bool: \workreport \to \protoset{\Nmax{\len{\activeset}}}
 \end{align}
 
-We define $\local¬necessarytranches(\wrX)$ as the number of tranches we deem currently required for the work-report $\wrX$: one additional tranche per no-show and one per empty tranche.
-\begin{equation}
-  \local¬necessarytranches(\wrX) \equiv \len{\sq{\build{a}{a \orderedin \local¬trancheages(\wrX), a \ge 0}}}
-\end{equation}
-
-$\local¬necessarytranches$ utilises a helper function $\local¬trancheages$ which provides a sequence of tranche \emph{ages} for the given work-report. The first element in the sequence gives the age of tranche 0, the second the age of tranche 1, and so on. A positive age means that the tranche has been triggered and is the whole number of seconds which have elapsed since. A negative age means that the tranche has not yet been triggered but will be triggered in the future unless a message is received which prevents this. Tranches which have not and will not be triggered given the current $A$ and $J$ do not have an age and are not included in the sequence. Note that the age of tranche 0 $a_0$ is the same for all work-reports; it is the number of whole seconds elapsed since we began auditing the block.
+We now define the last-tranche function $\local¬lasttranche$, which given a work-report provides a pair $\tup{n, u}$. $n$ is the index of the last tranche that is currently required for the work-report and $u$ is either $\top$ if no more tranches are scheduled and this tranche is considered old enough for us to have observed all announcements for it, or $\bot$ otherwise. Note that if positive judgments have been seen from at least one-third of the validator set, we do not require any tranches beyond the initial tranche. Otherwise, we require one additional tranche per no-show and one per empty tranche.
 \begin{gather}
-  \local¬trancheages(\wrX) \equiv \local¬trancheages^*(\wrX, 0, a_0, \sq{}) \\
-  \local¬trancheages^* \colon \abracegroup{
-    &\tuple{\workreport, \N, \N, \sequence{\N}} \to \sequence{\Z} \\
-    &\tup{\wrX, n, a, \mathbf{e}} \mapsto \sq{a} \concat \begin{cases}
-      \sq{} &\when \mathbf{e}' = \sq{} \\
-      \local¬trancheages^*(\wrX, n + 1, \mathbf{e}'\sub{0}, \mathbf{e}'\interval{1}{}) &\otherwise
+  \local¬lasttranche \colon \abracegroup{
+    &\workreport \to \tuple{\isa{n}{\N}, \isa{u}{\bool}} \\
+    &\wrX \mapsto \begin{cases}
+      \tup{\is{n}{0}, \is{u}{\top}} &\when \len{\local¬judgments_\top(\wrX)} \ge \onethird\len{\activeset} \\
+      \local¬lasttranche^*(\wrX, 0, a_0, \sq{}) &\otherwise
+    \end{cases}
+  } \\
+  \local¬lasttranche^* \colon \abracegroup{
+    &\tuple{\workreport, \N, \N, \sequence{\Z}} \to \tuple{\isa{n}{\N}, \isa{u}{\bool}} \\
+    &\tup{\wrX, n, a, \mathbf{e}} \mapsto \begin{cases}
+      \tup{n, \is{u}{a \ge \Cmintrancheageseconds}} &\when \mathbf{e}' = \sq{} \\
+      \tup{n, \is{u}{\bot}} &\text{o/w if } \mathbf{e}'\sub{0} < 0 \\
+      \local¬lasttranche^*(\wrX, n + 1, \mathbf{e}'\sub{0}, \mathbf{e}'\interval{1}{}) &\otherwise
     \end{cases} \\
-    &\quad \where \mathbf{n} = A(\wrX, n) \setminus J_\top(\wrX) \\
-    &\quad \also \mathbf{e}^n = \sq{\build{\min(g - \Cnoshowseconds, a)}{\kv{\mathbf{p}}{g} \in \mathbf{n}}} \\
+    &\quad \where \mathbf{m} = \local¬announcementages(\wrX, n) \setminus \local¬judgments_\top(\wrX) \\
+    &\quad \also \mathbf{e}^m = \order{\build{\min(g - \Cnoshowseconds, a)}{\kv{d}{g} \in \mathbf{m}}} \\
     &\quad \also \mathbf{e}^\dagger = \begin{cases}
-      \sq{a - \Cmintrancheageseconds} &\when A(\wrX, n) = \emset \\
-      \mathbf{e}^n &\otherwise
+      \sq{a - \Cmintrancheageseconds} &\when \local¬announcementages(\wrX, n) = \emset \\
+      \mathbf{e}^m &\otherwise
     \end{cases} \\
     &\quad \also \mathbf{e}' = \begin{cases}
       \sq{} &\when n = \local¬reporttranche(\wrX) \\
@@ -152,30 +158,33 @@ $\local¬necessarytranches$ utilises a helper function $\local¬trancheages$ whi
     \end{cases}
   }
 \end{gather}
-The $n$, $a$, and $\mathbf{e}$ arguments to $\local¬trancheages^*$ are respectively the index of a tranche, the age of the tranche, and an ordered sequence of later tranche ages. Note that a tranche is never deemed empty until at least $\Cmintrancheageseconds$ seconds have elapsed since its triggering: prior to this it is assumed that announcements for the tranche may simply not have been received yet. Also note that only positive judgments are considered by $\local¬trancheages$; if a negative judgment is received for a report, we immediately schedule its evaluation and abandon the regular tranche mechanism.
 
-$\local¬necessarytranches(\wrX)$ varies as time progresses and as messages are received from other validators. Its progression may not be monotonic: it may increase as more validators are considered to be no-shows or decrease if a judgment is received from a validator previously considered to be a no-show. We define $\local¬maxnecessarytranches(\wrX)$ as the maximum value of $\local¬necessarytranches(\wrX)$ observed so far. Unlike $\local¬necessarytranches(\wrX)$, $\local¬maxnecessarytranches(\wrX)$ necessarily increases monotonically over time.
+The helper function $\local¬lasttranche^*$ iterates over each currently required tranche via tail-recursion, with the $n$ argument giving the tranche index. The $a$ and $\mathbf{e}$ arguments are respectively the \emph{age} of the tranche and an ordered sequence of later tranche ages. A non-negative age means that the tranche has been triggered and is the whole number of seconds which have elapsed since. By definition all currently required tranches have a non-negative age. A negative age means that the tranche has not yet been triggered but is scheduled to be triggered in the future unless a message is received which prevents this. The age of tranche 0 is the same for all work-reports: $a_0$. It is the number of whole seconds elapsed since we began auditing the block, which we should do shortly after receiving the block.
+
+Note that a tranche is never deemed empty until at least $\Cmintrancheageseconds$ seconds have elapsed since its triggering: prior to this it is assumed that announcements for the tranche may simply not have been received yet. Also note that only positive judgments are considered by $\local¬lasttranche$; if a negative judgment is received for a report, we immediately schedule its evaluation and abandon the regular tranche mechanism.
+
+$\local¬lasttranche(\wrX)_n$ varies as time progresses and as messages are received from other validators. Its progression may not be monotonic: it may increase as more validators are considered to be no-shows or decrease if a judgment is received from a validator previously considered to be a no-show. We define $\local¬maxnecessarytranche(\wrX)$ as the maximum value of $\local¬lasttranche(\wrX)_n$ observed so far. Unlike $\local¬lasttranche(\wrX)_n$, $\local¬maxnecessarytranche(\wrX)$ necessarily increases monotonically over time.
 
 We may now define our auditing responsibilities as the set of work-reports $\local¬responsibilities$, which may grow over time but never shrinks. We also define the set $\local¬ourannouncements$, the subset of $\local¬responsibilities$ which we must announce to other validators. We need not announce intent to audit work-reports for which we have received a negative judgment; the negative judgment should be gossiped instead.
 \begin{align}
-  \local¬responsibilities &\equiv \local¬responsibilities^c \cup \local¬responsibilities^j \\
-  \local¬ourannouncements &\equiv \local¬responsibilities^c \setminus \local¬responsibilities^j \\
+  \local¬responsibilities &\equiv \local¬responsibilities^t \cup \local¬responsibilities^j \ ,\qquad
+    \local¬ourannouncements \equiv \local¬responsibilities^t \setminus \local¬responsibilities^j \\
   \nonumber
-  \where \local¬responsibilities^c &= \set{\build{\wrX}{\wrX \in \local¬reports, \wrX \ne \none, \local¬reporttranche(\wrX) < \local¬maxnecessarytranches(\wrX)}} \\
+  \where \local¬responsibilities^t &= \set{\build{\wrX}{\wrX \in \justbecameavailable, \local¬reporttranche(\wrX) \le \local¬maxnecessarytranche(\wrX)}} \\
   \nonumber
-  \also \local¬responsibilities^j &= \set{\build{\wrX}{\wrX \in \local¬reports, \wrX \ne \none, J_\bot(\wrX) \ne \emset}}
+  \also \local¬responsibilities^j &= \set{\build{\wrX}{\wrX \in \justbecameavailable, \local¬judgments_\bot(\wrX) \ne \emset}}
 \end{align}
 
-Announcements for the work-reports $\local¬ourannouncements$ must be broadcast promptly. An announcement for a report $\wrX$ consists of the block's header hash $\blake{\header}$, the hash of the report $\blake{\wrX}$, and the tranche $\local¬reporttranche(\wrX)$, together with a \textsc{vrf} signature proving the auditing requirement (see equations \ref{eq:initialaudit} and \ref{eq:latertranches}). \emph{Publication of an announcement should be taken as a contract to complete the audit regardless of any future information.}
+Announcements for the work-reports $\local¬ourannouncements$ must be published promptly, even if we do not have sufficient computing capacity to begin evaluation immediately. An announcement for a report $\wrX$ consists of the block's header hash $\blake{\header}$, our validator index $v$, the tranche $\local¬reporttranche(\wrX)$, the core $c$ (such that $\local¬reports\sub{c} = \wrX$), and the \textsc{vrf} signature proving the auditing requirement: $\local¬initialseed$ for the initial tranche, $\local¬reportseed(\wrX)$ for later tranches (see equations \ref{eq:initialaudit} and \ref{eq:latertranches}). \emph{Publication of an announcement should be taken as a contract to complete the audit regardless of any future information.}
 
-We must attempt to reconstruct all work-package bundles corresponding to each work-report in the set $\local¬responsibilities$. This may be done through requesting erasure-coded chunks from one-third of the validators, verified through the erasure coding's Merkle root, and reconstructing the bundles as per the recovery function $\fnecrecover{\len{\activeset}}{}$ defined in section $\ref{sec:erasurecoding}$.
+We must attempt to reconstruct all work-package bundles corresponding to each work-report in the set $\local¬responsibilities$. This may be done through requesting erasure-coded chunks from one-third of the validators, verified through the erasure coding's Merkle root, and reconstructing the bundles as per the recovery function $\fnecrecover{\len{\activeset}}{}$ defined in appendix $\ref{sec:erasurecoding}$.
 
-Thus, for any such work-report $\wrX \in \local¬responsibilities$ we are assured we will be able to reconstruct some candidate work-package bundle $C(\wrX) \in \blob$. We decode this candidate bundle into a work-package and its associated extrinsic data, imported segments, and imported segment proofs. These are verified as described in section \ref{sec:auditfetching}. We then attempt to reproduce the report on the core to give $\local¬evaluation$, a mapping from reports to evaluations:
+Thus, for any such work-report $\wrX \in \local¬responsibilities$ we are assured we will be able to reconstruct some candidate work-package bundle $\local¬candidatebundle(\wrX) \in \blob$. We decode this candidate bundle into a work-package and its associated extrinsic data, imported segments, and imported segment proofs. These are verified as described in section \ref{sec:auditfetching}. We then attempt to reproduce the report on the core to give $\local¬evaluation$, a mapping from reports to evaluations:
 \begin{equation}
   \begin{aligned}
     &\forall \wrX \in \local¬responsibilities: \\
     &\local¬evaluation(\wrX) \Leftrightarrow \begin{cases}
-      M(\wrX, \wpX) &\when \exists \wpX \in \workpackage: \makebundle(\wpX, \wrX_\wr¬srlookup) = C(\wrX) \\
+      M(\wrX, \wpX) &\when \exists \wpX \in \workpackage: \makebundle(\wpX, \wrX_\wr¬srlookup) = \local¬candidatebundle(\wrX) \\
       \bot &\otherwise
     \end{cases} \\
     &\where M(\wrX, \wpX) \equiv \wrX = \computereport(\wpX, \wrX_\wr¬core, \wrX_\wr¬srlookup, (\wrX_\wr¬avspec)_\as¬erasureshards)
@@ -200,7 +209,7 @@ From the mapping $\local¬evaluation$ the validator issues a set of judgments $\
   }}
 \end{equation}
 
-All judgments $\mathbf{j}$ should be published to other validators in order that they build their view of $J$ and in the case of a negative judgment arising, can form an extrinsic for $\xtdisputes$.
+All judgments $\mathbf{j}$ should be published to other validators in order that they build their view of $\local¬judgments$ and in the case of a negative judgment arising, can form an extrinsic for $\xtdisputes$.
 
 Note that the guarantors of a report are expected to follow the same procedure as all other validators, but having already attested to the report's validity in the guarantee may reasonably skip fetching and evaluation and immediately issue a positive judgment.
 
@@ -208,17 +217,16 @@ We now formalize the \emph{audited} condition for a work-report $\wrX$ as $\loca
 \begin{equation}
   \local¬audited(\wrX) \Leftrightarrow \begin{cases}
     \local¬evaluation(\wrX) &\when \wrX \in \local¬responsibilities \\
-    \len{J_\top(\wrX)} > \onethird\len{\activeset} \lor \text{last}(\local¬trancheages(\wrX)) \ge \Cmintrancheageseconds &\otherwise
+    \local¬lasttranche(\wrX)_u &\otherwise
   \end{cases}
 \end{equation}
-% TODO Add >=2/3 tranche 0 announcements seen requirement. A() doesn't work for this...
 
 Our block $\block$ may be considered audited, a condition denoted $\isaudited$, when all the work-reports which were made available are considered audited. Formally:
 \begin{align}
-  \isaudited &\Leftrightarrow \forall \wrX \in \justbecameavailable : U(\wrX)
+  \isaudited &\Leftrightarrow \forall \wrX \in \justbecameavailable : \local¬audited(\wrX)
 \end{align}
 
-For any block we must judge it to be audited (\ie $\isaudited = \top$) before we vote for the block to be finalized in \textsc{Grandpa}. See section \ref{sec:grandpa} for more information here.
+For any block we must judge it to be audited (\ie $\isaudited = \top$) before we vote for the block to be finalized in \textsc{Grandpa}. See section \ref{sec:grandpa} for more information here. Note that a block may be finalized without us considering it to be audited (\ie $\isaudited = \bot$). In this case, we may terminate the auditing process without waiting for $\isaudited = \top$. We must however complete evaluation of all announced reports and publish corresponding judgments.
 
 Furthermore, we pointedly disregard chains which include the accumulation of a report which we know at least $\onethird$ of validators judge as being invalid. Any chains including such a block are not eligible for authoring on. The \emph{best block}, \ie that on which we build new blocks, is defined as the chain with the most regular Safrole blocks which does \emph{not} contain any such disregarded block. Implementation-wise, this may require reversion to an earlier head or alternative fork.
 
