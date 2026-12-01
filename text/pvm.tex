@@ -1173,13 +1173,13 @@ The cost of memory accesses is defined as follows:
   \mathfrak{m} \equiv 25
 \end{equation}
 
-The cost of a branch depends on whether any of its targets (either the jump target or the implicit fallthrough) point to an instruction byte which is equal to the opcode for the \token{unlikely} or the \token{trap} instruction; formally:
+The cost of a branch depends on whether any of its targets (either the jump target or the implicit fallthrough) point to an instruction byte which is equal to the opcode for the \token{unlikely} or the \token{trap} instruction, or whether the jump target lies before the start of the code; formally:
 
 \begin{equation}
   \mathfrak{b}\colon \abracegrouptwo{
     (\blob, \pvmreg) &\to \N\\
     (\mathbf{c}, \imath) &\mapsto \begin{cases}
-      1 &\when \{ \instructions_{\imath + 1 + \Fskip(\imath)}, \instructions_{\imath_{\text{target}}} \} \cap \{ \token{unlikely}, \token{trap} \} \neq \emptyset \\
+      1 &\when \imath_{\text{target}} < 0 \lor \{ \instructions_{\imath + 1 + \Fskip(\imath)}, \instructions_{\imath_{\text{target}}} \} \cap \{ \token{unlikely}, \token{trap} \} \neq \emptyset \\
       20 &\otherwise
     \end{cases}
   }{
