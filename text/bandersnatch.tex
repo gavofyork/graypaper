@@ -2,12 +2,14 @@
 
 The Bandersnatch curve is defined by \cite{cryptoeprint:2021/1152}.
 
-The singly-contextualized Bandersnatch Schnorr-like signatures $\bssignature{k}{c}{m}$ are defined as a formulation under the \emph{Thin} \textsc{vrf} template specified by \cite{hosseini2024bandersnatch}, itself loosely inspired by the \textsc{ietf} \textsc{ecvrf} of \cite{rfc9381}.
+The Bandersnatch Schnorr-like signatures $\bssignature{k}{c_0, \dots, c_{n-1}}{m}$ are defined as a formulation under the \emph{Thin} \textsc{vrf} template specified by \cite{hosseini2024bandersnatch}, itself loosely inspired by the \textsc{ietf} \textsc{ecvrf} of \cite{rfc9381}. Each context $c_i$ defines one \textsc{vrf} input/output pair, in order, and the signature is the encoding of the $n$ output points followed by the proof. The singly-contextualized signatures $\bssignature{k}{c}{m}$ are the case $n = 1$.
 
 \begin{align}
-  \bssignature{k \in \bskey}{c \in \blob}{m \in \blob} \subset \blob[96] &\equiv \set{\build{x}{x \in \blob[96], \text{verify}(k, c, m, x) = \top }}  \\
-  \banderout{s \in \bssignature{k}{c}{m}} \in \hash &\equiv \text{output}(x \mid x \in \bssignature{k}{c}{m})\interval{}{32}
+  \bssignature{k \in \bskey}{c_0, \dots, c_{n-1} \in \blob}{m \in \blob} \subset \blob[64 + 32n] &\equiv \set{\build{x}{x \in \blob[64 + 32n], \text{verify}(k, \sq{c_0, \dots, c_{n-1}}, m, x) = \top }}  \\
+  \banderout[i]{s \in \bssignature{k}{c_0, \dots, c_{n-1}}{m}} \in \hash &\equiv \text{output}_i(x \mid x \in \bssignature{k}{c_0, \dots, c_{n-1}}{m})\interval{}{32}
 \end{align}
+
+The output for $c_i$ is a function of the key and $c_i$ alone, and the signature contains it. A context may thus be defined in terms of the output for an earlier context.
 
 The singly-contextualized Bandersnatch Ring\textsc{vrf} proofs $\bsringproof{r}{c}{m}$ are a zk-\textsc{snark}-enabled analogue utilizing the Pedersen \textsc{vrf}, also defined by \cite{hosseini2024bandersnatch} and further detailed by \cite{cryptoeprint:2023/002}.
 
