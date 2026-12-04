@@ -22,7 +22,7 @@ When \Jam chain state is needed, the chain state of the most recent block should
 
 Following production of a work-report $\mathbf{r}$, a guarantor may safely create and distribute the payload $\tup{s, i}$, where $i$ identifies the guarantor by index and $s$ is a signature created according to equation \ref{eq:guarantorsig}. Specifically, $s$ is a signature using the validator's registered Ed25519 key on a payload $l$:
 \begin{equation}
-  l = \Xguarantee \concat \blake{\encode{\mathbf{r}}}
+  l = \Xguarantee \concat \blake{\mathbf{r}}
 \end{equation}
 
 To maximize profit, the guarantor should require the work-report meets all expectations which are in place during the guarantee extrinsic described in section \ref{sec:workreportguarantees}. This includes contextual validity and inclusion of the authorization in the authorization pool. Not doing so does not result in punishment, but will prevent the block author from including the report and so reduces rewards.

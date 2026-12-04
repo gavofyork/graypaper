@@ -30,6 +30,7 @@ The disputes extrinsic $\xtdisputes$ is functional grouping of three otherwise i
     \xtdisputes &\equiv \tuple{\xtverdicts, \xtculprits, \xtfaults} \\
     \where \xtverdicts &\in \sequence[:\Cmaxextrinsicverdicts]{\tuple{
       \hash,
+      \hash,
       \ffrac{\thetime}{\Cepochlen} - \N_2,
       \sequence{\tuple{
         \set{\top, \bot},
@@ -38,7 +39,7 @@ The disputes extrinsic $\xtdisputes$ is functional grouping of three otherwise i
       }}
     }}\\
     \also \xtculprits &\in \sequence[:\Cmaxextrinsicoffenses]{\tuple{\hash, \edkey, \edsignaturebase}} \\
-    \also \xtfaults &\in \sequence[:\Cmaxextrinsicoffenses]{\tuple{\hash, \set{\top,\bot}, \edkey, \edsignaturebase}}
+    \also \xtfaults &\in \sequence[:\Cmaxextrinsicoffenses]{\tuple{\hash, \hash, \set{\top,\bot}, \edkey, \edsignaturebase}}
   \end{aligned}
 \end{equation}
 
@@ -48,11 +49,12 @@ The signatures of all judgments must be valid in terms of one of the two allowed
     \activeset &\when \xv¬epochindex = \displaystyle \ffrac{\thetime}{\Cepochlen}\\
     \previousset &\otherwise
   \end{cases}\\
+  \label{eq:verdictsigs}
   \begin{aligned}
-    \forall \tup{\xv¬reporthash, \xv¬epochindex, \xv¬judgments} \in \xtverdicts : \bigwedge &\abracegroup{
+    \forall \tup{\xv¬reporthash, \xv¬lookupanchorhash, \xv¬epochindex, \xv¬judgments} \in \xtverdicts : \bigwedge &\abracegroup{
       &\len{\xv¬judgments} = \floor{\twothirds\len{\mathbf{k}}} + 1 \,,\\
-      &\forall \tup{\xvj¬validity, \xvj¬judgeindex, \xvj¬signature} \in \xv¬judgments :\\
-      &\quad \xvj¬judgeindex < \len{\mathbf{k}} \wedge \xvj¬signature \in \edsignature{\mathbf{k}[\xvj¬judgeindex]_\vk¬ed}{\Xvalidif{v} \concat \xv¬reporthash}
+      &\forall \tup{\xvj¬validity, \xvj¬judgeindex, \xvj¬signature} \in \xv¬judgments : \xvj¬judgeindex < \len{\mathbf{k}} \wedge {} \\
+      &\quad\xvj¬signature \in \edsignature{\mathbf{k}[\xvj¬judgeindex]_\vk¬ed}{\Xvalidif{v} \concat \xv¬reporthash \concat \xv¬lookupanchorhash \concat \encode[4]{\xv¬epochindex}}
     }\\
     &\where \mathbf{k} = K(\xv¬epochindex)
   \end{aligned}\\
@@ -60,31 +62,39 @@ The signatures of all judgments must be valid in terms of one of the two allowed
 \end{gather}
 
 Offender signatures must be similarly valid and reference work-reports with judgments and may not report keys which are already in the punish-set:
-\begin{align}
-  \forall \tup{\xc¬reporthash, \xc¬offenderindex, \xc¬signature} &\in \xtculprits : \bigwedge \abracegroup{
+\begin{gather}
+  \forall \tup{\xc¬reporthash, \xc¬offenderindex, \xc¬signature} \in \xtculprits : \bigwedge \abracegroup{
     &\xc¬reporthash \in \badset' \,,\\
-    &\xc¬offenderindex \in \mathbf{k} \,,\\
+    &\xc¬offenderindex \in \set{\build{i_\vk¬ed}{i \in \previousset \cup \activeset}} \setminus \offenders \,,\\
     &\xc¬signature \in \edsignature{\xc¬offenderindex}{\Xguarantee \concat \xc¬reporthash}
   }\\
-  \forall \tup{\xf¬reporthash, \xf¬validity, \xf¬offenderindex, \xf¬signature} &\in \xtfaults : \bigwedge \abracegroup{
+  \label{eq:faultsigs}
+  \forall \tup{\xf¬reporthash, \xf¬lookupanchorhash, \xf¬validity, \xf¬offenderindex, \xf¬signature} \in \xtfaults : \bigwedge \abracegroup{
     &\xf¬reporthash \in \badset' \Leftrightarrow \xf¬reporthash \not\in \goodset' \Leftrightarrow \xf¬validity \,,\\
-    &\xf¬offenderindex \in \mathbf{k} \,,\\
-    &\xf¬signature \in \edsignature{\xf¬offenderindex}{\Xvalidif{v} \concat \xf¬reporthash}\\
-  }\\
-  \nonumber\where \mathbf{k} &= \set{\build{i_\vk¬ed}{i \in \previousset \cup \activeset}} \setminus \offenders
-\end{align}
+    &\xf¬offenderindex \not\in \offenders \,,\\
+    &\exists a \in \ffrac{\thetime}{\Cepochlen} - \N_2, i \in K(a) : \xf¬offenderindex = i_\vk¬ed \land {} \\
+    &\quad\xf¬signature \in \edsignature{\xf¬offenderindex}{\Xvalidif{v} \concat \xf¬reporthash \concat \xf¬lookupanchorhash \concat \encode[4]{a}}
+  }
+\end{gather}
+
+Verdict registration does not require the judged work-report to have been previously reported and does not require the contents of the work-report---only its hash. We do however require that the work-report's lookup-anchor is an ancestor of $\B$ (\ie in the ancestor set $\ancestors$, defined in equation \ref{eq:ancestors}), to be sure that the work-report was created for this \Jam chain.\footnote{The lookup-anchor must be finalized before a work-report can become available, and will thus eventually be in every (non-Byzantine) node's best chain in the case that the work-report is audited and a dispute arises.} The lookup-anchor is given explicitly in the verdict and is verified by virtue of a supermajority of validators having signed it (see equation \ref{eq:verdictsigs}). The maximum age of the lookup-anchor is limited so that nodes do not need to retain the full ancestor set $\ancestors$.
+\begin{equation}
+  \forall \tup{\xv¬reporthash, \xv¬lookupanchorhash, \xv¬epochindex, \xv¬judgments} \in \xtverdicts : \exists h \in \ancestors : \xv¬lookupanchorhash = \blake{h} \land h_\¬timeslot \ge \H_\¬timeslot - \Cexpungeperiod
+\end{equation}
+
+A lookup-anchor is also included with each fault in $\xtfaults$, so that the offender's signature may be verified (see equation \ref{eq:faultsigs}). This lookup-anchor may be inconsistent with the work-report hash and must not be used or verified in any other way.
 
 Verdicts $\xtverdicts$ must be ordered by report hash. Offender signatures $\xtculprits$ and $\xtfaults$ must each be ordered by the validator's Ed25519 key. There may be no duplicate report hashes within the extrinsic, nor amongst any past reported hashes. Formally:
 \begin{align}
-  &\xtverdicts = \sqorderuniqby{\xv¬reporthash}{\tup{\xv¬reporthash, \xv¬epochindex, \xv¬judgments} \in \xtverdicts}\\
-  &\xtculprits = \sqorderuniqby{\xc¬offenderindex}{\tup{\xc¬reporthash, \xc¬offenderindex, \xc¬signature} \in \xtculprits} \,,\
-  \xtfaults = \sqorderuniqby{\xf¬offenderindex}{\tup{\xf¬reporthash, \xf¬validity, \xf¬offenderindex, \xf¬signature} \in \xtfaults}\!\!\!\!\!\!\\
-  &\set{\build{\xv¬reporthash}{\tup{\xv¬reporthash, \xv¬epochindex, \xv¬judgments} \in \xtverdicts}} \disjoint \goodset \cup \badset \cup \wonkyset
+  &\xtverdicts = \sqorderuniqby{\xv¬reporthash}{\tup{\xv¬reporthash, \xv¬lookupanchorhash, \xv¬epochindex, \xv¬judgments} \in \xtverdicts}\\
+  &\xtculprits = \sqorderuniqby{\xc¬offenderindex}{\tup{\xc¬reporthash, \xc¬offenderindex, \xc¬signature} \in \xtculprits}\\
+  &\xtfaults = \sqorderuniqby{\xf¬offenderindex}{\tup{\xf¬reporthash, \xf¬lookupanchorhash, \xf¬validity, \xf¬offenderindex, \xf¬signature} \in \xtfaults}\\
+  &\set{\build{\xv¬reporthash}{\tup{\xv¬reporthash, \xv¬lookupanchorhash, \xv¬epochindex, \xv¬judgments} \in \xtverdicts}} \disjoint \goodset \cup \badset \cup \wonkyset
 \end{align}
 
 The judgments of all verdicts must be ordered by validator index and there may be no duplicates:
 \begin{equation}
-  \forall \tup{\xv¬reporthash, \xv¬epochindex, \xv¬judgments} \in \xtverdicts : \xv¬judgments = \sqorderuniqby{\xvj¬judgeindex}{\tup{\xvj¬validity, \xvj¬judgeindex, \xvj¬signature} \in \xv¬judgments}
+  \forall \tup{\xv¬reporthash, \xv¬lookupanchorhash, \xv¬epochindex, \xv¬judgments} \in \xtverdicts : \xv¬judgments = \sqorderuniqby{\xvj¬judgeindex}{\tup{\xvj¬validity, \xvj¬judgeindex, \xvj¬signature} \in \xv¬judgments}
 \end{equation}
 
 \newcommand*{\verdicts}{\mathbf{v}}
@@ -98,7 +108,7 @@ We define $\verdicts$ to derive from the sequence of verdicts introduced in the 
     \verdicts &\equiv \sq{\build{
       \tup{\xv¬reporthash, V(\xv¬epochindex, \xv¬judgments)}
     }{
-      \tup{\xv¬reporthash, \xv¬epochindex, \xv¬judgments} \orderedin \xtverdicts
+      \tup{\xv¬reporthash, \xv¬lookupanchorhash, \xv¬epochindex, \xv¬judgments} \orderedin \xtverdicts
     }} \\
     V(\xv¬epochindex, \xv¬judgments) &\equiv \begin{cases}
       \top &\when t = \floor{\twothirds\len{\mathbf{k}}} + 1 \\
