@@ -382,22 +382,16 @@ This draws upon $\wd¬gaslimit$, the gas limit implied by the selected deferred-
 Given the result of the top-level $\accseq$, we may define the posterior state $\privileges'$, $\authqueue'$ and $\stagingset'$ as well as the first intermediate state of the service-accounts $\accountspostacc$ and the Accumulation Output Log $\lastaccout'$:
 \begin{gather}
   \nonumber
-  \begin{aligned}
-    \using g &= \max\left(
-      \Cblockaccgas,
-      \Creportaccgas \cdot \Ccorecount + \textstyle \sum_{x \in \values{\alwaysaccers}}(x)
-    \right) \\
-    \also \psX &= \tup{
-      \is{\ps¬accounts}{\accountspre},
-      \is{\ps¬stagingset}{\stagingset},
-      \is{\ps¬authqueue}{\authqueue},
-      \is{\ps¬privileges}{\privileges}
-    }
-  \end{aligned} \\
+  \using \psX = \tup{
+    \is{\ps¬accounts}{\accountspre},
+    \is{\ps¬stagingset}{\stagingset},
+    \is{\ps¬authqueue}{\authqueue},
+    \is{\ps¬privileges}{\privileges}
+  } \\
   \label{eq:finalstateaccumulation}
   \tup{
     \local¬numberofreportsaccumulated, \psX', \mathbf{b}, \local¬servicegasused, \local¬processedtransfers
-  } \equiv \accseq(g, \sq{}, \justbecameavailable^*, \psX, \alwaysaccers) \\
+  } \equiv \accseq(\Cblockaccgas, \sq{}, \justbecameavailable^*, \psX, \alwaysaccers) \\
   \lastaccout' \equiv \sq{\tup{s, h} \in \mathbf{b}} \\
   \label{eq:accountspostaccdef}
   \tup{
