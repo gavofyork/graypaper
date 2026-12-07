@@ -380,12 +380,12 @@ We require that each lookup-anchor block be within the last $\Cmaxlookupanchorag
   \forall x \in \local¬incomingcontexts :\ x_\wc¬lookupanchortime \ge \H_\¬timeslot - \Cmaxlookupanchorage
 \end{align}
 
-We also require that we have a record of it; this is one of the few conditions which cannot be checked purely with on-chain state and must be checked by virtue of retaining the series of the last $\Cmaxlookupanchorage$ headers as the ancestor set $\ancestors$. Since it is determined through the header chain, it is still deterministic and calculable. Formally:
+We also require that it is an ancestor of $\B$; this is one of the few conditions which cannot be checked purely with on-chain state. Since it is determined through the header chain, it is still deterministic and calculable. Formally, we utilise the set $\ancestors$ as defined in equation \ref{eq:ancestors}, which contains all ancestor headers up to and including the genesis header. Practically, it is only necessary to have the last $\Cmaxlookupanchorage$ headers available for this check.
 \begin{equation}
   \forall x \in \local¬incomingcontexts : \exists h, h' \in \ancestors : \bigwedge \abracegroup{
-    h_\¬timeslot &= x_\wc¬lookupanchortime \\
-    \blake{h} &= x_\wc¬lookupanchorhash \\
-    h'_\¬parent &= \blake{h} \\
+    h_\¬timeslot &= x_\wc¬lookupanchortime \,,\\
+    \blake{h} &= x_\wc¬lookupanchorhash \,,\\
+    h'_\¬parent &= \blake{h} \,,\\
     h'_\¬priorstateroot &= x_\wc¬lookupanchorpoststate
   }
 \end{equation}
