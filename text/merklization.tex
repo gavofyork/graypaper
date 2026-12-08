@@ -170,8 +170,9 @@ We may then define the basic Merklization function $\fnmerklizestate$ as:
 
 The Merkle tree is a cryptographic data structure yielding a hash commitment to a specific sequence of values. It provides $O(N)$ computation and $O(\log(N))$ proof size for inclusion. This \emph{well-balanced} formulation ensures that the maximum depth of any leaf is minimal and that the number of leaves at that depth is also minimal.
 
-The underlying function for our Merkle trees is the \emph{node} function $N$, which accepts some sequence of blobs of some length $n$ and provides either such a blob back or a hash:
-\begin{equation}
+The underlying function for our Merkle trees is the \emph{node} function $N$, which accepts some sequence of blobs of some length $n$ and provides either a \emph{tagged} copy of such a blob back or a hash. Tagging is denoted by $^\diamond$ and its purpose is to allow blobs and hashes to be easily distinguished; this is particularly important when $n = 32$, as $\blob[32] \equiv \hash$. $\blob[n]^\diamond$ denotes the set of tagged blobs of length $n$.
+\begin{gather}
+  \blob[n]^\diamond \equiv \set{\build{\mathbf{v}^\diamond}{\mathbf{v} \in \blob[n]}} \\
   N\colon\abracegroup{
     \tuple{\sequence{\blob[n]}, \blob \to \hash} &\to \blob[n]^\diamond \cup \hash \\
     \tup{\mathbf{v}, H} &\mapsto \begin{cases}
@@ -188,16 +189,15 @@ The underlying function for our Merkle trees is the \emph{node} function $N$, wh
       }
     \end{cases}
   }\label{eq:merklenode}
-\end{equation}
+\end{gather}
 
-Raw blobs returned by $N$ are tagged so that they can be distinguished from hashes. $\blob[n]^\diamond$ denotes the set of tagged blobs of length $n$. For convenience we define the function $U$ which removes the tag, if any, from a blob. Formally:
-\begin{align}
-  \blob[n]^\diamond &\equiv \set{\build{\mathbf{v}^\diamond}{\mathbf{v} \in \blob[n]}} \\
-  U(\mathbf{v} \in \blob[n] \cup \blob[n]^\diamond) \in \blob[n] &\equiv \begin{cases}
+For convenience we define the function $U$ which removes the tag, if any, from a blob. Formally:
+\begin{equation}
+  U(\mathbf{v} \in \blob[n] \cup \blob[n]^\diamond) \in \blob[n] \equiv \begin{cases}
     \mathbf{u} &\when \exists \mathbf{u} \in \blob : \mathbf{v} = \mathbf{u}^\diamond \\
     \mathbf{v} &\otherwise
   \end{cases}
-\end{align}
+\end{equation}
 
 We also define the \emph{trace} function $T$, which returns each opposite node from top to bottom as the tree is navigated to arrive at some leaf corresponding to the item of a given index into the sequence. It is useful in creating justifications of data inclusion.
 \begin{equation}
