@@ -155,23 +155,23 @@ Note that on epoch changes the posterior queued validator key sequence $\pending
 \subsection{Sealing and Entropy Accumulation}
 \label{sec:sealandentropy}
 
-The header must contain a valid seal and valid entropy source. These are two \textsc{vrf} signatures both using the private key corresponding to the slot-sealer sequence entry for the current timeslot; the message data of the former is the header's serialization omitting the seal component $\H_\¬sealsig$, whereas the latter is used as a bias-resistant entropy source and thus its message must already have been fixed: we use the entropy stemming from the \textsc{vrf} of the seal signature. Formally:
+The header must contain a valid seal, which is also the block's entropy source. This is a \textsc{vrf} signature over two contexts using the private key corresponding to the slot-sealer sequence entry for the current timeslot, and its message data is the header's serialization omitting the seal component $\H_\¬sealsig$. The first context claims the timeslot, whereas the second yields a bias-resistant entropy source and thus must already have been fixed: we use the entropy stemming from the output for the first. Formally:
 \begin{align}
   \nonumber \using i = \cyclic{\sealtickets'[\H_\¬timeslot]}\colon \\
   \label{eq:ticketconditiontrue}
   \sealtickets' \in \sequence{\safroleticket} &\implies \abracegroup[\,]{
-      &i_\st¬id = \banderout{\H_\¬sealsig}\,,\\
-      &\H_\¬sealsig \in \bssignature{\H_\¬authorbskey}{\Xticket \concat \entropy'_3 \append i_\st¬entryindex}{\encodeunsignedheader{\H}}\,,\\
+      &i_\st¬id = \banderout[0]{\H_\¬sealsig}\,,\\
+      &c = \Xticket \concat \entropy'_3 \append i_\st¬entryindex\,,\\
       &\isticketed = 1
   }\\
   \label{eq:ticketconditionfalse}
   \sealtickets' \in \sequence{\bskey} &\implies \abracegroup[\,]{
       &i = \H_\¬authorbskey\,,\\
-      &\H_\¬sealsig \in \bssignature{\H_\¬authorbskey}{\Xfallback \concat \entropy'_3}{\encodeunsignedheader{\H}}\,,\\
+      &c = \Xfallback \concat \entropy'_3\,,\\
       &\isticketed = 0
   }\\
-  \label{eq:vrfsigcheck}
-  \H_\¬vrfsig &\in \bssignature{\H_\¬authorbskey}{\Xentropy \concat \banderout{\H_\¬sealsig}}{\sq{}} \\
+  \label{eq:sealcheck}
+  \H_\¬sealsig &\in \bssignature{\H_\¬authorbskey}{c, \Xentropy \concat \banderout[0]{\H_\¬sealsig}}{\encodeunsignedheader{\H}} \\
   \Xentropy &= \token{\$jam\_entropy}\\
   \Xfallback &= \token{\$jam\_fallback\_seal}\\
   \Xticket &= \token{\$jam\_ticket\_seal}
@@ -187,7 +187,7 @@ In addition to the entropy accumulator $\entropyaccumulator$, we retain three ad
 
 $\entropyaccumulator$ defines the state of the randomness accumulator to which the provably random output of the \textsc{vrf}, the signature over some unbiasable input, is combined each block. $\entropy_1$, $\entropy_2$ and $\entropy_3$ meanwhile retain the state of this accumulator at the end of the three most recently ended epochs in order.
 \begin{align}
-  \entropyaccumulator' &\equiv \blake{\entropyaccumulator \concat \banderout{\H_\¬vrfsig}}
+  \entropyaccumulator' &\equiv \blake{\entropyaccumulator \concat \banderout[1]{\H_\¬sealsig}}
 \end{align}
 
 On an epoch transition (identified as the condition $e' > e$), we therefore rotate the accumulator value into the history $\entropy_1$, $\entropy_2$ and $\entropy_3$:
@@ -296,7 +296,7 @@ The winning-tickets marker $\H_\¬winnersmark$ is either empty or, if the block 
 \subsection{The Extrinsic and Tickets}
 \label{sec:safrolextandtickets}
 
-The extrinsic $\xttickets$ is a sequence of proofs of valid tickets; a ticket implies an entry in our epochal ``contest'' to determine which validators are privileged to author a block for each timeslot in the following epoch. Tickets specify an entry index (a natural number less than the maximum number of ticket entries per validator, defined in equation \ref{eq:ticketsextrinsic}) together with a proof of ticket's validity. The proof implies a ticket identifier, a high-entropy unbiasable 32-octet sequence, which is used both as a score in the aforementioned contest and as input for the block's entropy source $\textsc{vrf}$ signature.
+The extrinsic $\xttickets$ is a sequence of proofs of valid tickets; a ticket implies an entry in our epochal ``contest'' to determine which validators are privileged to author a block for each timeslot in the following epoch. Tickets specify an entry index (a natural number less than the maximum number of ticket entries per validator, defined in equation \ref{eq:ticketsextrinsic}) together with a proof of ticket's validity. The proof implies a ticket identifier, a high-entropy unbiasable 32-octet sequence, which is used both as a score in the aforementioned contest and as input for the entropy-yielding context of the block seal.
 
 Towards the end of the epoch (\ie $\Cepochtailstart$ slots from the start) this contest is closed implying successive blocks within the same epoch must have an empty tickets extrinsic. At this point, the following epoch's slot-sealer sequence becomes fixed.
 
