@@ -60,7 +60,7 @@ We declare the general \textsc{pvm} function $\Psi$. We assume a single-step inv
       \tuple{\blob, \bitstring, \pvmreg} &\to \bool \\
       (\mathbf{c}, \mathbf{k}, \imath) &\mapsto \begin{cases}
         \top &\when \imath > 0 \land \imath = \len{\mathbf{k}}\\
-        \bot &\otherwhen \imath + 1 + \text{skip}(\imath) = \len{\mathbf{k}} \land \mathbf{c}_\imath \not\in T\\
+        \bot &\otherwhen \imath + 1 + \text{skip}(\imath) = \len{\mathbf{k}} \land \mathbf{c}_\imath \not\in T_{\text{end}}\\
         \mathfrak{v}_{\text{blob}}(\mathbf{c}, \mathbf{k}, \imath + 1 + \text{skip}(\imath)) &\otherwhen \mathfrak{v}_{\text{inst}}(\mathbf{c}, \mathbf{k}, \imath)\\
         \bot &\otherwise
       \end{cases}
@@ -70,7 +70,8 @@ We declare the general \textsc{pvm} function $\Psi$. We assume a single-step inv
       (\mathbf{c}, \mathbf{k}, \imath) &\mapsto \len{\mathbf{k}} = \len{\mathbf{c}} \land \imath < \len{\mathbf{k}} \land \mathbf{k}_{\imath} = 1 \land \mathbf{c}_\imath \in U
     }\\
     \\[0.2pt]
-    &U\text{ and }T\text{ are described in sec. \ref{sec:basicblocks}, and \emph{skip} in eq. \ref{eq:skip}}
+    &T_{\text{end}} \equiv \set{\token{trap}, \token{jump}, \token{jump\_ind}, \token{load\_imm\_jump}, \token{load\_imm\_jump\_ind}}\\
+    &U\text{ is described in sec. \ref{sec:basicblocks}, and \emph{skip} in eq. \ref{eq:skip}}
   }
 \end{align}
 
