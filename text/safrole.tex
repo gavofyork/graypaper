@@ -93,9 +93,9 @@ As we state in section \ref{sec:sealandentropy}, Safrole requires that every blo
 In addition to the active sequence of validator keys $\activeset$ and staging sequence $\stagingset$, internal to the Safrole state we retain a pending sequence $\pendingset$. The active validator keys identifies the nodes which are currently privileged to author blocks and carry out the validation processes, whereas the pending keys $\pendingset$, which is reset to $\stagingset$ at the beginning of each epoch, is the sequence of keys which will be active in the next epoch and which determine the Bandersnatch ring root which authorizes tickets into the slot-sealer contest for the next epoch. The length of each sequence is always a multiple of 3 between 6 and $3\Ccorecount$.
 \begin{gather}
   \label{eq:validatorkeys}
-  \stagingset \in \allvalkeys \;,\quad
-  \pendingset \in \allvalkeys \;,\quad
-  \activeset \in \allvalkeys \;,\quad
+  \stagingset \in \allvalkeys \,,\;
+  \pendingset \in \allvalkeys \,,\;
+  \activeset \in \allvalkeys \,,\;
   \previousset \in \allvalkeys \\
   \label{eq:valcount}
   \valcount \equiv \set{\build{3c}{c \in \Nclamp{2}{\Ccorecount+1}}}
