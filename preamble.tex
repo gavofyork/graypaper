@@ -361,6 +361,7 @@
 \newcommand*{\Xfallback}{\mathsf{X}_F}
 \newcommand*{\Xguarantee}{\mathsf{X}_G}
 \newcommand*{\Xannounce}{\mathsf{X}_I}
+\newcommand*{\Xkeys}{\mathsf{X}_K}
 \newcommand*{\Xticket}{\mathsf{X}_T}
 \newcommand*{\Xaudit}{\mathsf{X}_U}
 \newcommand*{\Xvalid}{\mathsf{X}_\top}
@@ -400,16 +401,21 @@
 % Crypto signatures, proofs, keys and verifiers
 % Regular
 \newcommand*{\signaturebase}{\mathbb{V}}
+% TODO
+\newcommand*{\slhsignaturebase}{\signaturebase}
 \newcommand*{\edsignaturebase}{\bar{\signaturebase}}
 \newcommand*{\bssignaturebase}{\accentset{\backsim}{\signaturebase}}
 \newcommand*{\bsringproofbase}{\accentset{\circ}{\signaturebase}}
 \newcommand*{\blssignaturebase}{\accentset{\mathrm{B\!L\!S}}{\signaturebase}}
 
+\newcommand*{\slhsignature}[2]{\slhsignaturebase_{#1}\ang{#2}}
 \newcommand*{\edsignature}[2]{\edsignaturebase_{#1}\ang{#2}}
 \newcommand*{\bssignature}[3]{\bssignaturebase_{#1}^{#3}\ang{#2}}
 \newcommand*{\bsringproof}[3]{\bsringproofbase_{#1}^{#3}\ang{#2}}
 \newcommand*{\blssignature}[2]{\blssignaturebase_{#1}\ang{#2}}
 
+% SLH-DSA-SHAKE-128s public keys are just hashes
+\newcommand*{\slhkey}{\hash}
 \newcommand*{\edkey}{\bar{\hash}}
 \newcommand*{\bskey}{\accentset{\backsim}{\hash}}
 \newcommand*{\ringroot}{\accentset{\circ}{\blob}}
@@ -632,13 +638,17 @@
 \newcommand*{\dx¬gas}{g}
 
 % Derived fields of validator keys.
+\newcommand*{\sessionkey}{\mathbb{k}}
 \newcommand*{\valkey}[1][]{\mathbb{K}_{#1}}
 \newcommand*{\nullvalkey}{\valkey[0]}
 \newcommand*{\vkX}{k}
+\newcommand*{\vk¬master}{m}
+\newcommand*{\vk¬session}{s}
 \newcommand*{\vk¬bs}{b}
 \newcommand*{\vk¬ed}{e}
 \newcommand*{\vk¬bls}{l}
-\newcommand*{\vk¬metadata}{m}
+\newcommand*{\vk¬metadata}{d}
+\newcommand*{\vk¬epoch}{u}
 \newcommand*{\allvalkeys}{\sequence[\valcount]{\valkey}}
 
 \newcommand*{\privilegestype}{\mathbb{X}}
@@ -680,6 +690,7 @@
 
 % Fields of validator statistics (\valstats*)
 \newcommand*{\vs¬blocks}{b}
+\newcommand*{\vs¬keys}{t}
 \newcommand*{\vs¬tickets}{t}
 \newcommand*{\vs¬preimagecount}{p}
 \newcommand*{\vs¬preimagesize}{d}
@@ -726,6 +737,7 @@
 \newcommand*{\theextrinsic}{\extrinsic}
 \newcommand*{\XT}{\theextrinsic}
 
+\newcommand*{\xtkeys}{\XT_K}
 \newcommand*{\xttickets}{\XT_T}
 \newcommand*{\xtdisputes}{\XT_D}
 \newcommand*{\xtverdicts}{\XT_V}
@@ -735,6 +747,7 @@
 \newcommand*{\xtpreimages}{\XT_P}
 \newcommand*{\xtguarantees}{\XT_G}
 
+\newcommand*{\encodekeys}[1]{\encode[K]{#1}}
 \newcommand*{\encodetickets}[1]{\encode[T]{#1}}
 \newcommand*{\encodepreimages}[1]{\encode[P]{#1}}
 \newcommand*{\encodeguarantees}[1]{\encode[G]{#1}}
@@ -748,6 +761,10 @@
 
 \newcommand*{\xp¬serviceindex}{\¬serviceindex}
 \newcommand*{\xp¬data}{\mathbf{d}}
+
+\newcommand*{\xk¬validator}{v}
+\newcommand*{\xk¬keyset}{k}
+\newcommand*{\xk¬signature}{\¬signature}
 
 \newcommand*{\xt¬entryindex}{\¬entryindex}
 \newcommand*{\xt¬proof}{p}
@@ -855,6 +872,7 @@
 \newcommand*{\thetime}{\tau}
 % Validator key sets.
 \newcommand*{\stagingset}{\iota}
+\newcommand*{\stagingsetpostxt}{\stagingset^\dagger}
 \newcommand*{\activeset}{\kappa}
 \newcommand*{\previousset}{\lambda}
 

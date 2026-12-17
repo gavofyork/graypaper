@@ -196,9 +196,6 @@ We define the outer accumulation function $\accseq$ which transforms a gas-limit
   }
 \end{equation}
 
-\newcommand*{\local¬accounts}{\mathbf{d}}
-\newcommand*{\local¬stagingset}{\mathbf{i}}
-\newcommand*{\local¬authqueue}{\mathbf{q}}
 \newcommand*{\local¬acc}{\accumulate}
 
 We come to define the parallelized accumulation function $\accpar$ which, with the help of the single-service accumulation function $\accone$, transforms an initial state-context, together with a sequence of deferred transfers, a sequence of work-reports and a dictionary of privileged always-accumulate services, into a tuple of the posterior state-context, the resultant deferred-transfers and accumulation-output pairings, and the service-indexed gas usage. Note that for the privileges we employ a function $R$ which selects the service to which the manager service changed, or if no change was made, then that which the service itself changed to. This allows privileges to be `owned' and facilitates the removal of the manager service which we see as a helpful possibility. Formally:
@@ -389,7 +386,7 @@ Given the result of the top-level $\accseq$, we may define the posterior state $
     \right) \\
     \also \psX &= \tup{
       \is{\ps¬accounts}{\accountspre},
-      \is{\ps¬stagingset}{\stagingset},
+      \is{\ps¬stagingset}{\stagingsetpostxt},
       \is{\ps¬authqueue}{\authqueue},
       \is{\ps¬privileges}{\privileges}
     }

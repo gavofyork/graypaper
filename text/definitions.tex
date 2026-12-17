@@ -41,7 +41,8 @@
   \end{description}
   \item[$\pvm¬instance$] The set representing the state of an $\mathbb{I}$nner \textsc{pvm} instance. See equation \ref{eq:innerpvm}.
   \item[$\segment$] The set of data segments, equivalent to $\blob[\Csegmentsize]$. See equation \ref{eq:segment}.
-  \item[$\valkey$] The set of validator $\mathbb{K}$ey-sets. See equation \ref{eq:validatorkeys}.
+  \item[$\sessionkey$] The set of validator session $\mathbb{k}$ey-sets. See equation \ref{eq:validatorkeys}.
+  \item[$\valkey$] The set of validator $\mathbb{K}$ey-sets. These include a master key in addition to session keys. See equation \ref{eq:validatorkeys}.
   \item[$\implications$] The set representing implications of accumulation. See equation \ref{eq:implications}.
   \item[$\ram$] The set of \textsc{pvm} $\mathbb{M}$emory (\textsc{ram}) states. See equation \ref{eq:pvmmemory}.
   \item[$\acconeout$] The set of single-service accumulation $\mathbb{O}$utputs. See equation \ref{eq:acconeout}.
@@ -209,6 +210,9 @@ Here, the prime annotation indicates posterior state. Individual components may 
   \end{description}
   \item[$\entropy$] The entropy accumulator and epochal randomness. See equation \ref{eq:entropycomposition}.
   \item[$\stagingset$] The validator keys and metadata to be drawn from next. See equation \ref{eq:validatorkeys}.
+  \begin{description}
+    \item[$\stagingsetpostxt$] The post-keys-extrinsic intermediate state. See equation \ref{eq:stagingsetpostxt}.
+  \end{description}
   \item[$\activeset$] The validator keys and metadata currently active. See equation \ref{eq:validatorkeys}.
   \item[$\previousset$] The validator keys and metadata which were active in the prior epoch. See equation \ref{eq:validatorkeys}.
   \item[$\availassignments$] The availability assignments. A core's availability assignment is the work-report guarantee which is being made available prior to accumulation. See equation \ref{eq:reportingstate}.
@@ -397,6 +401,7 @@ These constants are used in the host function gas cost equations in appendix \re
   \item[$\Xfallback = \token{\$jam\_fallback\_seal}$] \emph{Bandersnatch} Fallback block seal. See equation \ref{eq:ticketconditionfalse}.
   \item[$\Xguarantee = \token{\$jam\_guarantee}$] \emph{Ed25519} Guarantee statements. See equation \ref{eq:guarantorsig}.
   \item[$\Xannounce = \token{\$jam\_announce}$] \emph{Ed25519} Audit announcement statements. See equation \ref{eq:announcement}.
+  \item[$\Xkeys = \token{\$jam\_keys}$] \emph{SLH-DSA-SHAKE-128s} Session key-sets. See equation \ref{eq:keyssig}.
   \item[$\Xticket = \token{\$jam\_ticket\_seal}$] \emph{Bandersnatch Ring\textsc{vrf}} Ticket generation and regular block seal. See equation \ref{eq:ticketconditiontrue}.
   \item[$\Xaudit = \token{\$jam\_audit}$] \emph{Bandersnatch} Audit selection entropy. See equations \ref{eq:initialaudit} and \ref{eq:latertranches}.
   \item[$\Xvalid = \token{\$jam\_valid}$] \emph{Ed25519} Judgments for valid work-reports. See equation \ref{eq:judgments}.

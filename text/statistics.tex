@@ -11,6 +11,7 @@ The validator statistics are made on a per-epoch basis and we retain one record 
   \activity &\equiv \tup{\valstatsaccumulator, \valstatsprevious, \corestats, \servicestats}\\
   \tuple{\valstatsaccumulator, \valstatsprevious} &\in \sequence{\tuple{
     \isa{\vs¬blocks}{\N}\,,
+    \isa{\vs¬keys}{\N}\,,
     \isa{\vs¬tickets}{\N}\,,
     \isa{\vs¬preimagecount}{\N}\,,
     \isa{\vs¬preimagesize}{\N}\,,
@@ -25,6 +26,7 @@ The validator statistics are made on a per-epoch basis and we retain one record 
 The six validator statistics we track are:
 \begin{description}
   \item[$\vs¬blocks$] The number of blocks produced by the validator.
+  \item[$\vs¬keys$] The number of session key-sets introduced by the validator.
   \item[$\vs¬tickets$] The number of tickets introduced by the validator.
   \item[$\vs¬preimagecount$] The number of preimages introduced by the validator.
   \item[$\vs¬preimagesize$] The total number of octets across all preimages introduced by the validator.
@@ -54,6 +56,11 @@ The objective statistics are updated in line with their description, formally:
     \valstatsaccumulator' &\equiv \valstatsaccumulator^\ddagger \text{ except } \forall v \in \Nmax{\len{\activeset'}}: \\
     \valstatsaccumulator'\subb{v}_\vs¬blocks &=
       \valstatsaccumulator^\ddagger\subb{v}_\vs¬blocks + (v = \H_\¬authorindex)\\
+    \valstatsaccumulator'\subb{v}_\vs¬keys &=
+      \valstatsaccumulator^\ddagger\subb{v}_\vs¬keys + \begin{cases}
+        \len{\xtkeys} &\when v = \H_\¬authorindex \\
+        0 &\otherwise
+      \end{cases}\\
     \valstatsaccumulator'\subb{v}_\vs¬tickets &=
       \valstatsaccumulator^\ddagger\subb{v}_\vs¬tickets + \begin{cases}
         \len{\xttickets} &\when v = \H_\¬authorindex \\

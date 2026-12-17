@@ -870,14 +870,19 @@ These assume a context $\imXY \in \implications^2$; see equation \ref{eq:implica
   \texttt{designate} = 18} &
   $\begin{aligned}
     \using \sq{o, z} &= \registers\subrange{7}{2} \\
-    \using \mathbf{v} &= \begin{cases}
+    \using \encode{\mathbf{k} \in \sequence[z]{\valkey}} &= \begin{cases}
+      % TODO 336 needs updating...
       \sq{\build{\memory\subrange{o + 336i}{336}}{i \orderedin \N_z}} &\when \Nrange{o}{336z} \subseteq \readable{\memory} \\
       \error &\otherwise
     \end{cases} \\
+    \using \mathbf{k}' &= \mathbf{k} \exc \forall \vkX \in (\imX_\im¬state)_\ps¬stagingset,
+      v \in \Nmax{\len{\mathbf{k}}}, \mathbf{k}\subb{v}_\vk¬master = \vkX_\vk¬master,
+      \mathbf{k}\subb{v}_\vk¬epoch < \vkX_\vk¬epoch :
+      \mathbf{k}'\subb{v}_\vk¬session = \vkX_\vk¬session \\
     \tup{\execst', \registers'_7, (\imX'_\im¬state)_\ps¬stagingset} &\equiv \begin{cases}
-      \tup{\panic, \registers_7, (\imX_\im¬state)_\ps¬stagingset} &\when \mathbf{v} = \error\\
+      \tup{\panic, \registers_7, (\imX_\im¬state)_\ps¬stagingset} &\when \mathbf{k} = \error\\
       \tup{\continue, \mathtt{HUH}, (\imX_\im¬state)_\ps¬stagingset} &\otherwhen z \not\in \valcount \vee \imX_\im¬id \ne ((\imX_\im¬state)_\ps¬privileges)_\pr¬delegator\\
-      \tup{\continue, \mathtt{OK}, \mathbf{v}} &\otherwise \\
+      \tup{\continue, \mathtt{OK}, \mathbf{k}'} &\otherwise \\
     \end{cases} \\
     g &\equiv \CgasDconst + z \cdot \CgasDlinear
   \end{aligned}$\\

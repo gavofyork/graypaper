@@ -101,27 +101,48 @@ In addition to the active sequence of validator keys $\activeset$ and staging se
   \valcount \equiv \set{\build{3c}{c \in \Nclamp{2}{\Ccorecount+1}}}
 \end{gather}
 
-We must introduce $\valkey$, the set of validator key tuples. This is a combination of a set of cryptographic public keys and metadata which is an opaque octet sequence, but utilized to specify practical identifiers for the validator, not least a hardware address.
+We must introduce $\valkey$, the set of validator key-sets. A validator key-set is a combination of a set of cryptographic public keys, metadata $\vk¬metadata$, and an epoch $\vk¬epoch$. The public keys consist of a \emph{master} key $\vk¬master$ and Bandersnatch, Ed25519 and \textsc{bls} \emph{session} keys ($\vk¬bs$, $\vk¬ed$ and $\vk¬bls$ respectively). The metadata is an opaque octet sequence, but utilized to specify practical identifiers for the validator, not least a hardware address.
+\begin{equation}
+  \label{eq:guarantee}
+  \valkey \equiv \tuple{
+    \isa{\vk¬master}{\slhkey},\,
+    \isa{\vk¬bs}{\bskey},\,
+    \isa{\vk¬ed}{\edkey},\,
+    \isa{\vk¬bls}{\blskey},\,
+    \isa{\vk¬metadata}{\metadatakey},\,
+    \isa{\vk¬epoch}{\N}
+  }
+\end{equation}
 
-The set of validator keys itself is equivalent to the set of 336-octet sequences. However, for clarity, we divide the sequence into four easily denoted components. For any validator key $k$, the Bandersnatch key is denoted $k_\vk¬bs$, and is equivalent to the first 32-octets; the Ed25519 key, $k_\vk¬ed$, is the second 32 octets; the \textsc{bls} key denoted $k_\vk¬bls$ is equivalent to the following 144 octets, and finally the metadata $k_\vk¬metadata$ is the last 128 octets. Formally:
-\begin{align}
-  \valkey &\equiv \blob[336] \\
-  \forall \vkX \in \valkey : \vkX_\vk¬bs \in \bskey &\equiv \vkX\subrange{0}{32} \\
-  \forall \vkX \in \valkey : \vkX_\vk¬ed \in \edkey &\equiv \vkX\subrange{32}{32} \\
-  \forall \vkX \in \valkey : \vkX_\vk¬bls \in \blskey &\equiv \vkX\subrange{64}{144} \\
-  \forall \vkX \in \valkey : \vkX_\vk¬metadata \in \metadatakey &\equiv \vkX\subrange{208}{128}
-\end{align}
+For any validator key-set $\vkX$, we define $\vkX_\vk¬session$ as the \emph{session key-set}. This includes all items of $\vkX$ except the master key. Session key-sets are characterized by the set $\sessionkey$.
+\begin{gather}
+  \sessionkey \equiv \tuple{
+    \isa{\vk¬bs}{\bskey},\,
+    \isa{\vk¬ed}{\edkey},\,
+    \isa{\vk¬bls}{\blskey},\,
+    \isa{\vk¬metadata}{\metadatakey},\,
+    \isa{\vk¬epoch}{\N}
+  } \\
+  \forall \vkX \in \valkey : \vkX_\vk¬session \in \sessionkey \equiv \tup{
+    \is{\vk¬bs}{\vkX_\vk¬bs},\,
+    \is{\vk¬ed}{\vkX_\vk¬ed},\,
+    \is{\vk¬bls}{\vkX_\vk¬bls},\,
+    \is{\vk¬metadata}{\vkX_\vk¬metadata},\,
+    \is{\vk¬epoch}{\vkX_\vk¬epoch}
+  }
+\end{gather}
 
 We also define $\nullvalkey$, the \emph{null} validator key, used in place of the key of a validator which must be prevented from taking part in the protocol. Formally:
 \begin{equation}
   \label{eq:nullvalkey}
-  \begin{aligned}
-    \nullvalkey &\in \valkey \\
-    (\nullvalkey)_\vk¬bs &= \sq{0, 0, \dots} \\
-    (\nullvalkey)_\vk¬ed &= \sq{2, 0, 0, \dots} \\
-    (\nullvalkey)_\vk¬bls &= \sq{0, 0, \dots} \\
-    (\nullvalkey)_\vk¬metadata &= \sq{0, 0, \dots}
-  \end{aligned}
+  \nullvalkey \equiv \tup{\begin{alignedat}{3}
+      \is{\vk¬master&}{\zerohash},\,
+      \is{&\vk¬bs&}{\sq{0, 0, \dots}},\,
+      \is{&\vk¬ed&}{\sq{2, 0, 0, \dots}}, \\
+      \is{\vk¬bls&}{\sq{0, 0, \dots}},\,
+      \is{&\vk¬metadata&}{\sq{0, 0, \dots}},\,
+      \is{&\vk¬epoch&}{2^{32} - 1}
+  \end{alignedat}}
 \end{equation}
 
 No valid signature exists under $\nullvalkey$ since none of its cryptographic components is a valid public key. Note that this is the reason its Ed25519 component is $\sq{2, 0, 0, \dots}$ rather than zero: unlike the Bandersnatch and \textsc{bls} cases, the all-zero Ed25519 sequence does encode a curve point, of order four, under which a signature may be forged for any message without knowledge of any secret. The value $2$ instead encodes a $y$-coordinate admitting no corresponding curve point.
@@ -146,9 +167,52 @@ With a new epoch under regular conditions, validator keys get rotated and the ep
 
 Note that on epoch changes the posterior queued validator key sequence $\pendingset'$ is defined such that incoming keys belonging to the offenders $\offenders'$ are replaced with the null key $\nullvalkey$. The origin of the offenders is explained in section \ref{sec:disputes}.
 
+There are two mechanisms by which the staging set of validator keys $\stagingset$ may be updated:
+\begin{itemize}
+  \item The Accumulate logic of the \emph{manager} service may update the entire set via the \texttt{designate} host function. See sections \ref{sec:accumulation} and \ref{sec:accumulateinvocation} for details.
+  \item The keys extrinsic allows for validators to directly rotate their session key-set without involving the manager service.
+\end{itemize}
 
+\subsubsection{The Keys Extrinsic}
 
+Each element in the keys extrinsic $\xtkeys$ provides a new session key-set $\xk¬keyset$ for a particular validator $\xk¬validator$ together with a signature $\xk¬signature$.
+\begin{equation}
+  \xtkeys \in \sequence{\tuple{
+    \isa{\xk¬validator}{\Nmax{\len{\stagingset}}},\,
+    \isa{\xk¬keyset}{\sessionkey},\,
+    \isa{\xk¬signature}{\slhsignaturebase}
+  }}
+\end{equation}
+% TODO Length limit...
 
+The extrinsic must be ordered by validator index, with no duplicate indices:
+\begin{equation}
+  \xtkeys = \sqorderuniqby{\xk¬validator}{\tup{\xk¬validator, \xk¬keyset, \xk¬signature} \in \xtkeys}
+\end{equation}
+
+The signature must be one whose public key is the master key of the validator for which a new session key-set is being provided, and whose message is the serialization of the key-set together with the most recent historical value of the entropy accumulator.\footnote{The entropy accumulator value is included in the message to tie the signature to this \Jam chain.}
+\begin{gather}
+  \label{eq:keyssig}
+  \forall \tup{\xk¬validator, \xk¬keyset, \xk¬signature} \in \xtkeys : \xk¬signature \in \slhsignature{\stagingset\subb{\xk¬validator}_\vk¬master}{\Xkeys \concat \entropy_1 \concat \encode{\xk¬keyset}} \\
+  \Xkeys \equiv \token{\$jam\_keys}
+\end{gather}
+
+The epoch in each new session key-set must match the current epoch, and be greater than the epoch in the validator's current session key-set.
+\begin{equation}
+  \forall \tup{\xk¬validator, \xk¬keyset, \xk¬signature} \in \xtkeys : \xk¬keyset_\vk¬epoch = \floor{\frac{\H_\¬timeslot}{\Cepochlen}} > (\stagingset\subb{\xk¬validator})_\vk¬epoch
+\end{equation}
+
+% TODO We could place restritions here on how frequently various parts of the session key-set can
+% be updated, eg we could require that the Grandpa key matches the one in-state unless epoch%N==0.
+% Would also need to constrain when designate() can be called. We could alternatively allow
+% less-frequently-rotated keys to be queued up at any time but only copy them across to the pending
+% set when epoch%N==0. Not clear how this would work in the case of complete replacement of the
+% validator set by designate... would we need yet another level of queueing?
+
+We finally define $\stagingsetpostxt$, the intermediate state of the staging set and the result of integrating the keys extrinsic. The posterior state $\stagingset'$ is defined later in equation \ref{eq:accountspostaccdef}, and additionally includes any changes made by the manager service via the \texttt{designate} host function.
+\begin{equation}\label{eq:stagingsetpostxt}
+  \stagingsetpostxt \equiv \stagingset \exc \forall \tup{\xk¬validator, \xk¬keyset, \xk¬signature} \in \xtkeys : \stagingsetpostxt\subb{\xk¬validator}_\vk¬session = \xk¬keyset
+\end{equation}
 
 
 
@@ -293,7 +357,7 @@ The winning-tickets marker $\H_\¬winnersmark$ is either empty or, if the block 
 
 
 
-\subsection{The Extrinsic and Tickets}
+\subsection{Tickets and the Tickets Extrinsic}
 \label{sec:safrolextandtickets}
 
 The extrinsic $\xttickets$ is a sequence of proofs of valid tickets; a ticket implies an entry in our epochal ``contest'' to determine which validators are privileged to author a block for each timeslot in the following epoch. Tickets specify an entry index (a natural number less than the maximum number of ticket entries per validator, defined in equation \ref{eq:ticketsextrinsic}) together with a proof of ticket's validity. The proof implies a ticket identifier, a high-entropy unbiasable 32-octet sequence, which is used both as a score in the aforementioned contest and as input for the block's entropy source $\textsc{vrf}$ signature.
