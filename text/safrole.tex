@@ -167,7 +167,7 @@ The header must contain a valid seal and valid entropy source. These are two \te
   \label{eq:ticketconditionfalse}
   \sealtickets' \in \sequence{\bskey} &\implies \abracegroup[\,]{
       &i = \H_\¬authorbskey\,,\\
-      &\H_\¬sealsig \in \bssignature{\H_\¬authorbskey}{\Xfallback \concat \entropy'_3}{\encodeunsignedheader{\H}}\,,\\
+      &\H_\¬sealsig \in \bssignature{\H_\¬authorbskey}{\Xfallback \concat \entropy'_3 \concat \encode[4]{\H_\¬timeslot}}{\encodeunsignedheader{\H}}\,,\\
       &\isticketed = 0
   }\\
   \label{eq:vrfsigcheck}
