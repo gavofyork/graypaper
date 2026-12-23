@@ -38,7 +38,7 @@ The final state transition for $\recenthistory$ appends a new item including the
   \begin{aligned}
     \recenthistory' &\equiv {\overleftarrow{\recenthistorypostparentstaterootupdate \append \tup{
       \is{\rh¬headerhash}{\blake{\theheader}},
-      \is{\rh¬stateroot}{\zerohash},
+      \is{\rh¬stateroot}{\invalidstateroot},
       \is{\rh¬accoutlogsuperpeak}{\mmrsuperpeak{\accoutbelt'}},
       \is{\rh¬timeslot}{\H_\¬timeslot},
       \rh¬reportedpackagehashes
@@ -55,4 +55,4 @@ The final state transition for $\recenthistory$ appends a new item including the
   \end{aligned}
 \end{equation}
 
-The new state-trie root is the zero hash, $\zerohash$, which is inaccurate but safe since $\recent'$ is not utilized except to define the next block's $\recentpostparentstaterootupdate$, which contains a corrected value for this, as per equation \ref{eq:correctlaststateroot}.
+The new state-trie root is the invalid state root $\invalidstateroot$ (defined in equation \ref{eq:invalidstateroot}), which is inaccurate but safe since $\recent'$ is not utilized except to define the next block's $\recentpostparentstaterootupdate$, which contains a corrected value for this, as per equation \ref{eq:correctlaststateroot}.
