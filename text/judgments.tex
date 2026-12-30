@@ -16,9 +16,9 @@ As mentioned, recording reports found to have a high confidence of invalidity is
 
 \subsection{The State}
 
-The \emph{disputes} state includes four items, three of which concern verdicts: a good-set ($\goodset$), a bad-set ($\badset$) and a wonky-set ($\wonkyset$). The good-set contains the hashes of all work-reports which were judged to be correct. Both the bad-set and the wonky-set contain hashes of work-reports judged to be incorrect; the bad-set contains those judged incorrect by a super-majority of validators and thus a majority of honest validators, while the wonky-set contains those not yet judged incorrect by a super-majority but still judged incorrect by at least one honest validator. While bad and wonky reports are both deemed invalid, offenses may only be registered against reports in the bad-set; reports in the wonky-set are not considered to have sufficient consensus over their invalidity to warrant punishment.\footnote{All honest validators ought to agree on the validity of a report, and thus a single negative judgment from an honest validator ought to be sufficient to be convinced of the invalidity of a report. In practice however we imagine that honest validators may disagree due to implementation bugs, and so are conservative in registering offenses.} The fourth item in the disputes state, the punish-set ($\offenders$), is a set of Ed25519 keys representing validators which were found to have misjudged a work-report.
+The \emph{disputes} state includes four items, three of which concern verdicts: a good-set ($\goodset$), a bad-set ($\badset$) and an ugly-set ($\uglyset$). The good-set contains the hashes of all work-reports which were judged to be correct. Both the bad-set and the ugly-set contain hashes of work-reports judged to be incorrect; the bad-set contains those judged incorrect by a super-majority of validators and thus a majority of honest validators, while the ugly-set contains those not yet judged incorrect by a super-majority but still judged incorrect by at least one honest validator. While bad and ugly reports are both deemed invalid, offenses may only be registered against reports in the bad-set; reports in the ugly-set are not considered to have sufficient consensus over their invalidity to warrant punishment.\footnote{All honest validators ought to agree on the validity of a report, and thus a single negative judgment from an honest validator ought to be sufficient to be convinced of the invalidity of a report. In practice however we imagine that honest validators may disagree due to implementation bugs, and so are conservative in registering offenses.} The fourth item in the disputes state, the punish-set ($\offenders$), is a set of Ed25519 keys representing validators which were found to have misjudged a work-report.
 \begin{equation}\label{eq:disputesspec}
-  \disputes \equiv \tup{\goodset, \badset, \wonkyset, \offenders}
+  \disputes \equiv \tup{\goodset, \badset, \uglyset, \offenders}
 \end{equation}
 
 \subsection{Extrinsic}
@@ -58,7 +58,7 @@ The signatures of all judgments must be valid in terms of one of the two allowed
   \Xvalid \equiv \text{{\small \texttt{\$jam\_valid}}}\,,\ \Xinvalid \equiv \text{{\small \texttt{\$jam\_invalid}}}
 \end{gather}
 
-Offender signatures must be similarly valid and reference work-reports with judgments and may not report keys which are already in the punish-set. Note that as discussed above we do not permit offenses to be reported against wonky reports despite otherwise considering them to be invalid.
+Offender signatures must be similarly valid and reference work-reports with judgments and may not report keys which are already in the punish-set. Note that as discussed above we do not permit offenses to be reported against ugly reports despite otherwise considering them to be invalid.
 \begin{align}
   \forall \tup{\xc¬reporthash, \xc¬offenderkey, \xc¬signature} &\in \xtculprits : \bigwedge \abracegroup{
     &\xc¬reporthash \in \badset' \,,\\
@@ -88,15 +88,15 @@ The judgments of all verdicts must be ordered by validator index and there may b
 
 \newcommand*{\good}{\top}
 \newcommand*{\bad}{\bot}
-\newcommand*{\wonky}{\bot^*}
+\newcommand*{\ugly}{\bot^*}
 
-Each verdict must contain either concordant judgments from exactly two-thirds plus one of the identified validators, indicating that the report is good ($\good$, positive judgments) or bad ($\bad$, negative judgments), or negative judgments from exactly one-third of the validators, indicating that the report is wonky ($\wonky$). Formally:
+Each verdict must contain either concordant judgments from exactly two-thirds plus one of the identified validators, indicating that the report is good ($\good$, positive judgments) or bad ($\bad$, negative judgments), or negative judgments from exactly one-third of the validators, indicating that the report is ugly ($\ugly$). Formally:
 \begin{gather}
   \begin{aligned}
     V(\xv¬epochindex, \xv¬judgments) \equiv {} &\begin{cases}
       \good &\when t = \len{\xv¬judgments} = \floor{\nicefrac{2n}{3}} + 1 \\
       \bad &\when t = 0 \land \len{\xv¬judgments} = \floor{\nicefrac{2n}{3}} + 1 \\
-      \wonky &\when t = 0 \land \len{\xv¬judgments} = \ceil{\nicefrac{n}{3}} \\
+      \ugly &\when t = 0 \land \len{\xv¬judgments} = \ceil{\nicefrac{n}{3}} \\
       \error &\otherwise
     \end{cases} \\
     &\where t = \sum_{\tup{\xvj¬validity, \xvj¬judgeindex, \xvj¬signature} \in \xv¬judgments}\!\!\!\! \xvj¬validity \\
@@ -109,10 +109,10 @@ Each verdict must contain either concordant judgments from exactly two-thirds pl
 \newcommand*{\vs¬reporthash}{\¬reporthash}
 \newcommand*{\vs¬validity}{v}
 
-We define $\verdicts$ to derive from the sequence of verdicts introduced in the block's extrinsic. For each verdict, $\verdicts$ contains only the report hash and whether the report is good, bad or wonky. Formally:
+We define $\verdicts$ to derive from the sequence of verdicts introduced in the block's extrinsic. For each verdict, $\verdicts$ contains only the report hash and whether the report is good, bad or ugly. Formally:
 \begin{equation}\label{eq:verdicts}
   \begin{aligned}
-    \verdicts &\in \sequence{\tup{\hash, \set{\good, \bad, \wonky}}} \\
+    \verdicts &\in \sequence{\tup{\hash, \set{\good, \bad, \ugly}}} \\
     \verdicts &\equiv \sq{\build{
       \tup{\xv¬reporthash, V(\xv¬epochindex, \xv¬judgments)}
     }{
@@ -121,10 +121,10 @@ We define $\verdicts$ to derive from the sequence of verdicts introduced in the 
   \end{aligned}
 \end{equation}
 
-The extrinsic must not contain a verdict for any already-judged report, with the exception of a bad verdict for a report previously found wonky.
+The extrinsic must not contain a verdict for any already-judged report, with the exception of a bad verdict for a report previously found ugly.
 \begin{align}
   \set{\build{\vs¬reporthash}{\tup{\vs¬reporthash, \vs¬validity} \in \verdicts}} &\disjoint \goodset \cup \badset \\
-  \set{\build{\vs¬reporthash}{\tup{\vs¬reporthash, \vs¬validity} \in \verdicts, \vs¬validity \ne \bad}} &\disjoint \wonkyset
+  \set{\build{\vs¬reporthash}{\tup{\vs¬reporthash, \vs¬validity} \in \verdicts, \vs¬validity \ne \bad}} &\disjoint \uglyset
 \end{align}
 
 A good verdict implies the same report having at least one valid entry in the faults sequence $\xtfaults$. Formally:
@@ -133,17 +133,17 @@ A good verdict implies the same report having at least one valid entry in the fa
     \exists \tup{\vs¬reporthash, \dots} \in \xtfaults
 \end{align}
 
-We clear any availability assignments for work-reports which we judged as incorrect (bad or wonky):
+We clear any availability assignments for work-reports which we judged as incorrect (bad or ugly):
 \begin{equation}\label{eq:removenonpositive}
   \forall c \in \coreindex : \availassignmentspostjudgment\subb{c} = \begin{cases}
     \none &\!\!\!\!\when
       \tup{\blake{(\availassignments\subb{c}_\aa¬guarantee)_\g¬workreport}, \vs¬validity} \in \verdicts,
-      \vs¬validity \in \set{\bad, \wonky} \\
+      \vs¬validity \in \set{\bad, \ugly} \\
     \availassignments\subb{c} &\!\!\!\!\otherwise
   \end{cases}\!\!\!\!\!\!\!
 \end{equation}
 
-The state's good-set, bad-set and wonky-set assimilate the hashes of the reports from each verdict. Finally, the punish-set accumulates the keys of any validators who have been found guilty of offending. Formally:
+The state's good-set, bad-set and ugly-set assimilate the hashes of the reports from each verdict. Finally, the punish-set accumulates the keys of any validators who have been found guilty of offending. Formally:
 \begin{align}
   \label{eq:goodsetdef}
   \goodset' &\equiv \goodset \cup \set{\build{
@@ -157,11 +157,11 @@ The state's good-set, bad-set and wonky-set assimilate the hashes of the reports
     }{
       \tup{\vs¬reporthash, \bad} \in \verdicts
     }} \\
-  \label{eq:wonkysetdef}
-  \wonkyset' &\equiv (\wonkyset \cup \set{\build{
+  \label{eq:uglysetdef}
+  \uglyset' &\equiv (\uglyset \cup \set{\build{
       \vs¬reporthash
     }{
-      \tup{\vs¬reporthash, \wonky} \in \verdicts
+      \tup{\vs¬reporthash, \ugly} \in \verdicts
     }}) \setminus \set{\build{
       \vs¬reporthash
     }{
