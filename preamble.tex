@@ -96,7 +96,7 @@
 \newcommand*{\orderuniqby}[2]{#2\,\middle\lWavy\,#1}
 \newcommand*{\sqorderby}[2]{\sq{\orderby{#1}{#2}}}
 \newcommand*{\sqorderuniqby}[2]{\sq{\orderuniqby{#1}{#2}}}
-\newcommand*{\orderedin}{\ensuremath{\mathrel{\mathrlap{<}{\scalebox{0.95}[1]{$-$}}}}}
+\newcommand*{\orderedin}{\ensuremath{\mathrel{\mathrlap{<}{\text{\scalebox{0.95}[1]{$-$}}}}}}
 % Encoding types with a length prefix
 \newcommand*{\var}[1]{\left\updownarrow#1\right.\!}
 
@@ -190,6 +190,7 @@
 \newcommand*{\fnmmrsuperpeak}{\mathcal{M}_R}
 \newcommand*{\fngetringroot}{\mathcal{O}}
 \newcommand*{\fnzeropad}[1]{\mathcal{P}_{#1}}
+\newcommand*{\fnzeropadtomultiple}[1]{\mathcal{P}^\times_{#1}}
 \newcommand*{\fnseqfromhash}[1]{\mathcal{Q}_{#1}}
 \newcommand*{\fnecrecover}[2]{\mathcal{R}^{#1}_{#2}}
 \newcommand*{\fnsigndata}{\mathcal{S}}
@@ -220,6 +221,7 @@
 \newcommand*{\mmrsuperpeak}[1]{\fnmmrsuperpeak\left(#1\right)}
 \newcommand*{\getringroot}[1]{\fngetringroot\left(#1\right)}
 \newcommand*{\zeropad}[2]{\fnzeropad{#1}\left(#2\right)}
+\newcommand*{\zeropadtomultiple}[2]{\fnzeropadtomultiple{#1}\left(#2\right)}
 \newcommand*{\seqfromhash}[2]{\fnseqfromhash{#1}\left(#2\right)}
 \newcommand*{\ecrecover}[3]{\fnecrecover{#1}{#2}\left(#3\right)}
 \newcommand*{\subifnone}[1]{\fnsubifnone\left(#1\right)}
@@ -247,14 +249,14 @@
 % CONSTANTS (Sans-serif upper letters)
 
 % Numeric
-\newcommand*{\Ctrancheseconds}{\mathsf{A}}
+\newcommand*{\Cnoshowseconds}{\mathsf{A}_N}
+\newcommand*{\Cmintrancheageseconds}{\mathsf{A}_T}
 \newcommand*{\Citemdeposit}{\mathsf{B}_I}
 \newcommand*{\Cbytedeposit}{\mathsf{B}_L}
 \newcommand*{\Cbasedeposit}{\mathsf{B}_S}
 \newcommand*{\Ccorecount}{\mathsf{C}}
 \newcommand*{\Cexpungeperiod}{\mathsf{D}}
 \newcommand*{\Cepochlen}{\mathsf{E}}
-\newcommand*{\Cauditbiasfactor}{\mathsf{F}}
 \newcommand*{\Creportaccgas}{\mathsf{G}_A}
 \newcommand*{\Cpackageauthgas}{\mathsf{G}_I}
 \newcommand*{\Cpackagerefgas}{\mathsf{G}_R}
@@ -266,6 +268,8 @@
 \newcommand*{\Cmaxlookupanchorage}{\mathsf{L}}
 \newcommand*{\Cmaxextrinsicverdicts}{\mathsf{N}_V}
 \newcommand*{\Cmaxextrinsicoffenses}{\mathsf{N}_O}
+\newcommand*{\Cmaxxtpreimageslen}{\mathsf{N}_P}
+\newcommand*{\Cmaxxtpreimagesdatasize}{\mathsf{N}_D}
 \newcommand*{\Cauthpoolsize}{\mathsf{O}}
 \newcommand*{\Cslotseconds}{\mathsf{P}}
 \newcommand*{\Cauthqueuesize}{\mathsf{Q}}
@@ -278,13 +282,16 @@
 \newcommand*{\Cmaxservicecodesize}{\mathsf{W}_C}
 \newcommand*{\Csegmentfootprint}{\mathsf{W}_F}
 \newcommand*{\Csegmentsize}{\mathsf{W}_G}
+\newcommand*{\Cmaxinputsize}{\mathsf{W}_I}
 \newcommand*{\Cmaxpackageimports}{\mathsf{W}_M}
 \newcommand*{\Cmaxreportvarsize}{\mathsf{W}_R}
 \newcommand*{\Cmemosize}{\mathsf{W}_T}
 \newcommand*{\Cmaxpackageexports}{\mathsf{W}_X}
 \newcommand*{\Cepochtailstart}{\mathsf{Y}}
 \newcommand*{\Cpvmdynaddralign}{\mathsf{Z}_A}
+\newcommand*{\Cpvmmaxcodesize}{\mathsf{Z}_C}
 \newcommand*{\Cpvminitinputsize}{\mathsf{Z}_I}
+\newcommand*{\Cpvmmaxjumptableentries}{\mathsf{Z}_J}
 \newcommand*{\Cpvmpagesize}{\mathsf{Z}_P}
 \newcommand*{\Cpvminitzonesize}{\mathsf{Z}_Z}
 \newcommand*{\Cgasunknown}{\mathsf{M}_\none}
@@ -348,7 +355,6 @@
 \newcommand*{\Xentropy}{\mathsf{X}_E}
 \newcommand*{\Xfallback}{\mathsf{X}_F}
 \newcommand*{\Xguarantee}{\mathsf{X}_G}
-\newcommand*{\Xannounce}{\mathsf{X}_I}
 \newcommand*{\Xticket}{\mathsf{X}_T}
 \newcommand*{\Xaudit}{\mathsf{X}_U}
 \newcommand*{\Xvalid}{\mathsf{X}_\top}
@@ -497,7 +503,6 @@
 % derived fields
 \newcommand*{\wp¬authorizer}{\¬authorizer}
 \newcommand*{\wp¬authcode}{\mathbf{u}}
-\newcommand*{\wp¬metadata}{\mathbf{m}}
 
 \newcommand*{\workitem}{\mathbb{W}}
 \newcommand*{\wiX}{\mathbf{w}}
@@ -591,7 +596,6 @@
 \newcommand*{\sa¬items}{i}
 \newcommand*{\sa¬octets}{o}
 \newcommand*{\sa¬minbalance}{t}
-\newcommand*{\sa¬metadata}{\mathbf{m}}
 \newcommand*{\sa¬code}{\mathbf{c}}
 % Takes two arguments, a service accounts dictionary and a service identifier, and returns the
 % service's effective supervisor. This looks like a derived field but is a bit magic, see the
@@ -599,7 +603,7 @@
 \newcommand*{\effectivesupervisor}[2]{#1\subb{#2}_e}
 
 % Fields of deferred transfer.
-\newcommand*{\defxfer}{\mathbb{X}}
+\newcommand*{\defxfer}{\mathbb{t}}
 \newcommand*{\defxfers}{\sequence\defxfer}
 \newcommand*{\dxX}{x}
 \newcommand*{\dx¬source}{s}
@@ -619,16 +623,19 @@
 \newcommand*{\vk¬metadata}{m}
 \newcommand*{\allvalkeys}{\sequence[\valcount]{\valkey}}
 
+\newcommand*{\privilegestype}{\mathbb{X}}
+\newcommand*{\pr¬manager}{m}
+\newcommand*{\pr¬delegator}{v}
+\newcommand*{\pr¬registrar}{r}
+\newcommand*{\pr¬assigners}{\mathbf{a}}
+\newcommand*{\pr¬alwaysaccers}{\mathbf{z}}
+
 \newcommand*{\partialstate}{\mathbb{S}}
 \newcommand*{\psX}{\mathbf{e}}
 \newcommand*{\ps¬accounts}{\mathbf{d}}
 \newcommand*{\ps¬stagingset}{\mathbf{i}}
 \newcommand*{\ps¬authqueue}{\mathbf{q}}
-\newcommand*{\ps¬manager}{m}
-\newcommand*{\ps¬assigners}{\mathbf{a}}
-\newcommand*{\ps¬delegator}{v}
-\newcommand*{\ps¬registrar}{r}
-\newcommand*{\ps¬alwaysaccers}{\mathbf{z}}
+\newcommand*{\ps¬privileges}{\mathbf{x}}
 
 %%%%%%%%%%%%%%
 % State item tuples (fields of lower greek letters)
@@ -713,10 +720,10 @@
 \newcommand*{\encodetickets}[1]{\encode[T]{#1}}
 \newcommand*{\encodepreimages}[1]{\encode[P]{#1}}
 \newcommand*{\encodeguarantees}[1]{\encode[G]{#1}}
+\newcommand*{\encodecredentials}[1]{\encode[C]{#1}}
 \newcommand*{\encodeassurances}[1]{\encode[A]{#1}}
 \newcommand*{\encodedisputes}[1]{\encode[D]{#1}}
 
-\newcommand*{\xa¬anchor}{a}
 \newcommand*{\xa¬availabilities}{f}
 \newcommand*{\xa¬assurer}{v}
 \newcommand*{\xa¬signature}{\¬signature}
@@ -794,11 +801,11 @@
 \newcommand*{\entropyaccumulator}{\eta_0}
 
 \newcommand*{\privileges}{\chi}
-\newcommand*{\manager}{\privileges_M}
-\newcommand*{\delegator}{\privileges_V}
-\newcommand*{\registrar}{\privileges_R}
-\newcommand*{\assigners}{\privileges_A}
-\newcommand*{\alwaysaccers}{\privileges_Z}
+\newcommand*{\manager}{\privileges_\pr¬manager}
+\newcommand*{\delegator}{\privileges_\pr¬delegator}
+\newcommand*{\registrar}{\privileges_\pr¬registrar}
+\newcommand*{\assigners}{\privileges_\pr¬assigners}
+\newcommand*{\alwaysaccers}{\privileges_\pr¬alwaysaccers}
 
 \newcommand*{\accumulated}{\xi}
 \newcommand*{\accumulatedcup}{\overbrace{\accumulated}}
