@@ -254,7 +254,7 @@ This is suitable for creating proofs on data which is not much greater than 32 o
 Note: In the case that no hash function argument $H$ is supplied, we may assume Blake 2b.
 
 \subsubsection{Constant-Depth Tree}
-We define the constant-depth binary Merkle function as $\fnmerklizecd$. We define two corresponding functions for working with subtree pages, $\fnmerklejustsubpath{x}$ and $\fnmerklesubtreepage{x}$. The latter provides a single page of hashed leaves. The former provides the Merkle path to a single page. Both assume size-aligned pages of size $2^x$ and accept page indices. Note that leaves are hashed with the prefix ``leaf'' in order that hashed leaves are distinct from all hashes produced by $N$; without this, the $U$ applications below could introduce ambiguity.
+We define the constant-depth binary Merkle function as $\fnmerklizecd$. We define two corresponding functions for working with subtree pages, $\fnmerklejustsubpath{x}$ and $\fnmerklesubtreepage{x}$. The latter provides a single page of hashed leaves. The former provides the Merkle path to a single page. Both assume size-aligned pages of size $2^x$ and accept the full sequence of $m$ items/leaves together with a page index, constrained to be less than $\ceil{\nicefrac{m}{2^x}}$. Note that leaves are hashed with the prefix ``leaf'' in order that hashed leaves are distinct from all hashes produced by $N$; without this, the $U$ applications below could introduce ambiguity.
 \begin{align}
   \label{eq:constantdepthmerkleroot}
   \fnmerklizecd&\colon \abracegroup{
@@ -263,12 +263,12 @@ We define the constant-depth binary Merkle function as $\fnmerklizecd$. We defin
   }\\
   \label{eq:constantdepthsubtreemerklejust}
   \fnmerklejustsubpath{x}&\colon \abracegroup{
-    \tuple{\sequence[n]{\blob}, \Nmax{\ceil{\nicefrac{n}{2^x}}}, \blob \to \hash} &\to \sequence{\hash}\\
+    \tuple{\sequence[m]{\blob}, \Nmax{\ceil{\nicefrac{m}{2^x}}}, \blob \to \hash} &\to \sequence{\hash}\\
     \tup{\mathbf{v}, i, H} &\mapsto U^\#(T(C(\mathbf{v}, H), 2^xi, H))_{\dots\max(0, \ceil{\log_2(\max(1, \len{\mathbf{v}})) - x})}
   }\\
   \label{eq:constantdepthsubtreemerkleleafpage}
   \fnmerklesubtreepage{x}&\colon \abracegroup{
-    \tuple{\sequence[n]{\blob}, \Nmax{\ceil{\nicefrac{n}{2^x}}}, \blob \to \hash} &\to \sequence{\hash}\\
+    \tuple{\sequence[m]{\blob}, \Nmax{\ceil{\nicefrac{m}{2^x}}}, \blob \to \hash} &\to \sequence{\hash}\\
     \tup{\mathbf{v}, i, H} &\mapsto \sq{\build{H(\token{\$leaf} \concat l)}{l \orderedin \mathbf{v}_{2^xi \dots \min(2^xi+2^x, \len{\mathbf{v}})}}}
   }
 \end{align}
