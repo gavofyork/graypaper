@@ -199,6 +199,8 @@ The underlying function for our Merkle trees is the \emph{node} function $N$, wh
   }\label{eq:merklenode}
 \end{gather}
 
+Note that there are three distinct hash prefixes for internal nodes. The prefix used for a node is determined by which children are leaves: ``pair'' if both children are leaves, ``trio'' if only the right child is a leaf,\footnote{In this case, the left child is always a ``pair'' node, hence the prefix ``trio''.} or ``node'' if neither child is a leaf. It is not possible for only the left child of an internal node to be a leaf. This prefixing scheme ensures that leaves are domain-separated from internal nodes, while avoiding the need for leaves to be hashed individually.
+
 For convenience we define the function $U$ which removes the tag, if any, from a blob. Formally:
 \begin{equation}
   U(\mathbf{v} \in \blob[n] \cup \blob[n]^\diamond) \in \blob[n] \equiv \begin{cases}
@@ -230,7 +232,7 @@ We also define the \emph{trace} function $T$, which returns each opposite node f
   }
 \end{equation}
 
-Note that the Merkle trees constructed by $N$ are well-balanced but left-biased: a node never has more leaves under its right branch than its left. As such, it is not possible for a node to have a single leaf on the left and a subtree on the right. A justification which implies such a node must be considered invalid.
+As previously noted, it is not possible for a node to have a single leaf on the left and an internal node on the right; a justification which implies such a node must be considered invalid.
 
 From $N$ and $T$ we define our other Merklization functions.
 
